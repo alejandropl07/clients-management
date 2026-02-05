@@ -81,13 +81,14 @@ const Layout = ({ children }) => {
           }}
         >
           <svg
-            width="100"
-            height="100"
+            width="80"
+            height="80"
             viewBox="0 0 24 24"
-            fill="#000000"
-            style={{ width: '100%', height: '100%' }}
+            fill="none"
+            style={{ width: '80%', height: '80%' }}
           >
-            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+            <circle cx="12" cy="7" r="4" fill="#ffffff" />
+            <ellipse cx="12" cy="17.5" rx="8" ry="4" fill="#ffffff" />
           </svg>
         </Box>
         <Typography
@@ -232,7 +233,10 @@ const Layout = ({ children }) => {
       </AppBar>
       <Box
         component="nav"
-        style={{ width: isMobile ? 0 : drawerWidth, flexShrink: 0 }}
+        style={{
+          width: isMobile ? 0 : drawerWidth,
+          flexShrink: 0,
+        }}
       >
         {isMobile ? (
           <Drawer
@@ -246,6 +250,7 @@ const Layout = ({ children }) => {
               style: {
                 width: drawerWidth,
                 backgroundColor: '#f5f5f5',
+                marginTop: 64,
               },
             }}
           >
@@ -259,6 +264,10 @@ const Layout = ({ children }) => {
                 width: drawerWidth,
                 backgroundColor: '#f5f5f5',
                 borderRight: 'none',
+                position: 'fixed',
+                top: 64,
+                height: 'calc(100vh - 64px)',
+                zIndex: 1200,
               },
             }}
             open
