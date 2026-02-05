@@ -1,0 +1,288 @@
+import React, { useState } from 'react';
+import { useHistory, useLocation } from 'react-router-dom';
+import {
+  AppBar,
+  Toolbar,
+  Drawer,
+  List,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
+  Typography,
+  IconButton,
+  Box,
+  Avatar,
+  Divider,
+  useMediaQuery,
+  useTheme,
+} from '@material-ui/core';
+import {
+  Menu as MenuIcon,
+  ExitToApp as ExitToAppIcon,
+  Home as HomeIcon,
+  People as PeopleIcon,
+  AccountCircle as AccountCircleIcon,
+} from '@material-ui/icons';
+import { useAuth } from '../../context/AuthContext';
+
+const drawerWidth = 280;
+
+const Layout = ({ children }) => {
+  const history = useHistory();
+  const location = useLocation();
+  const { user, logout } = useAuth();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleDrawerToggle = () => {
+    setMobileOpen(!mobileOpen);
+  };
+
+  const handleLogout = () => {
+    logout();
+    history.push('/login');
+  };
+
+  const menuItems = [
+    { text: 'INICIO', icon: <HomeIcon />, path: '/home', code: 'IN' },
+    {
+      text: 'Consulta Clientes',
+      icon: <PeopleIcon />,
+      path: '/consulta-clientes',
+      code: 'CC',
+    },
+  ];
+
+  const isActive = (path) => {
+    return location.pathname === path;
+  };
+
+  const drawer = (
+    <Box style={{ backgroundColor: '#f5f5f5', height: '100%' }}>
+      <Box
+        display="flex"
+        flexDirection="column"
+        alignItems="center"
+        padding={3}
+        style={{ backgroundColor: '#f5f5f5' }}
+      >
+        <Box
+          style={{
+            width: 100,
+            height: 100,
+            borderRadius: '50%',
+            backgroundColor: '#000000',
+            marginBottom: 16,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
+          }}
+        >
+          <svg
+            width="100"
+            height="100"
+            viewBox="0 0 24 24"
+            fill="#000000"
+            style={{ width: '100%', height: '100%' }}
+          >
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+          </svg>
+        </Box>
+        <Typography
+          variant="body1"
+          style={{
+            fontWeight: 'bold',
+            color: '#000000',
+            fontSize: '16px',
+          }}
+        >
+          {user?.username || 'Nombre de Usuario'}
+        </Typography>
+      </Box>
+      <Divider />
+      <List style={{ backgroundColor: '#f5f5f5' }}>
+        <ListItem style={{ paddingTop: 16, paddingBottom: 8 }}>
+          <Typography
+            variant="h6"
+            style={{
+              fontWeight: 'bold',
+              textTransform: 'uppercase',
+              color: '#000000',
+              fontSize: '16px',
+              width: '100%',
+              textAlign: 'left',
+            }}
+          >
+            MENÚ
+          </Typography>
+        </ListItem>
+        {menuItems.map((item) => (
+          <ListItem
+            button
+            key={item.path}
+            onClick={() => {
+              history.push(item.path);
+              setMobileOpen(false);
+            }}
+            style={{
+              backgroundColor: 'transparent',
+              paddingLeft: 16,
+              paddingRight: 16,
+            }}
+          >
+            <ListItemText
+              primary={
+                <Typography
+                  style={{
+                    color: '#000000',
+                    fontWeight: 400,
+                    fontSize: '16px',
+                    fontFamily: 'Roboto, Arial, sans-serif',
+                  }}
+                >
+                  <span
+                    style={{
+                      color: '#64b5f6',
+                      marginRight: 8,
+                      fontWeight: 400,
+                    }}
+                  >
+                    {item.code}
+                  </span>
+                  {item.text}
+                </Typography>
+              }
+            />
+          </ListItem>
+        ))}
+      </List>
+    </Box>
+  );
+
+  return (
+    <Box display="flex">
+      <AppBar
+        position="fixed"
+        style={{
+          zIndex: 1300,
+          backgroundColor: '#1565c0',
+          boxShadow: 'none',
+          height: 64,
+        }}
+      >
+        <Toolbar
+          style={{
+            minHeight: 64,
+            paddingLeft: 16,
+            paddingRight: 16,
+          }}
+        >
+          <IconButton
+            color="inherit"
+            edge="start"
+            onClick={handleDrawerToggle}
+            style={{
+              marginRight: 16,
+              padding: 8,
+            }}
+          >
+            <MenuIcon style={{ fontSize: 24 }} />
+          </IconButton>
+          <Typography
+            variant="h6"
+            style={{
+              flexGrow: 1,
+              color: '#ffffff',
+              fontWeight: 400,
+              fontSize: '18px',
+              fontFamily: 'Roboto, Arial, sans-serif',
+              textTransform: 'uppercase',
+              letterSpacing: '0.5px',
+            }}
+          >
+            COMPANIA PRUEBA
+          </Typography>
+          <Typography
+            variant="body1"
+            style={{
+              marginRight: 16,
+              color: '#ffffff',
+              fontWeight: 400,
+              fontSize: '16px',
+              fontFamily: 'Roboto, Arial, sans-serif',
+            }}
+          >
+            {user?.username || 'Nombre de Usuario'}
+          </Typography>
+          <IconButton
+            onClick={handleLogout}
+            style={{
+              backgroundColor: '#ffffff',
+              color: '#000000',
+              padding: 8,
+              width: 40,
+              height: 40,
+            }}
+          >
+            <ExitToAppIcon style={{ fontSize: 20 }} />
+          </IconButton>
+        </Toolbar>
+      </AppBar>
+      <Box
+        component="nav"
+        style={{ width: isMobile ? 0 : drawerWidth, flexShrink: 0 }}
+      >
+        {isMobile ? (
+          <Drawer
+            variant="temporary"
+            open={mobileOpen}
+            onClose={handleDrawerToggle}
+            ModalProps={{
+              keepMounted: true,
+            }}
+            PaperProps={{
+              style: {
+                width: drawerWidth,
+                backgroundColor: '#f5f5f5',
+              },
+            }}
+          >
+            {drawer}
+          </Drawer>
+        ) : (
+          <Drawer
+            variant="permanent"
+            PaperProps={{
+              style: {
+                width: drawerWidth,
+                backgroundColor: '#f5f5f5',
+                borderRight: 'none',
+              },
+            }}
+            open
+          >
+            {drawer}
+          </Drawer>
+        )}
+      </Box>
+      <Box
+        component="main"
+        style={{
+          flexGrow: 1,
+          padding: 0,
+          marginTop: 64,
+          width: isMobile ? '100%' : `calc(100% - ${drawerWidth}px)`,
+          backgroundColor: '#ffffff',
+          minHeight: 'calc(100vh - 64px)',
+        }}
+      >
+        {children}
+      </Box>
+    </Box>
+  );
+};
+
+export default Layout;
+
