@@ -8,14 +8,11 @@ import {
   Grid,
   MenuItem,
   Paper,
-  Avatar,
-  IconButton,
 } from '@material-ui/core';
 import {
   Save as SaveIcon,
   ArrowBack as ArrowBackIcon,
   AccountCircle as AccountCircleIcon,
-  PhotoCamera as PhotoCameraIcon,
 } from '@material-ui/icons';
 import Layout from '../Layout/Layout';
 import {
@@ -46,7 +43,6 @@ const MantenimientoClientes = () => {
     interesFK: '',
   });
   const [errors, setErrors] = useState({});
-  const [imagenPreview, setImagenPreview] = useState('');
 
   useEffect(() => {
     cargarIntereses();
@@ -89,9 +85,6 @@ const MantenimientoClientes = () => {
         interesFK: data.interesesId || '',
       });
 
-      if (data.imagen) {
-        setImagenPreview(`data:image/jpeg;base64,${data.imagen}`);
-      }
     } catch (error) {
       enqueueSnackbar('Error al cargar cliente', { variant: 'error' });
     }
@@ -105,22 +98,6 @@ const MantenimientoClientes = () => {
     }));
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
-    }
-  };
-
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64String = reader.result.split(',')[1];
-        setFormData((prev) => ({
-          ...prev,
-          imagen: base64String,
-        }));
-        setImagenPreview(reader.result);
-      };
-      reader.readAsDataURL(file);
     }
   };
 
@@ -236,223 +213,248 @@ const MantenimientoClientes = () => {
 
   return (
     <Layout>
-      <Box>
+      <Box
+        style={{
+          backgroundColor: '#f8f9fa',
+          minHeight: 'calc(100vh - 64px)',
+          padding: 24,
+        }}
+      >
+        <Box
+          style={{
+            borderRadius: 8,
+            overflow: 'hidden',
+            boxShadow: '0 2px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06)',
+          }}
+        >
         <Box
           display="flex"
           justifyContent="space-between"
           alignItems="center"
-          marginBottom={3}
+          style={{
+            backgroundColor: '#e8e8e8',
+            padding: '16px 24px',
+            borderRadius: 0,
+          }}
         >
-          <Box display="flex" alignItems="center" gap={2}>
-            <Avatar
+          <Box display="flex" alignItems="center" style={{ marginRight: 16 }}>
+            <AccountCircleIcon
               style={{
-                width: 40,
-                height: 40,
-                backgroundColor: '#1976d2',
+                fontSize: 40,
+                color: '#303030',
+                marginRight: 12,
+              }}
+            />
+            <Typography
+              variant="h5"
+              style={{
+                fontWeight: 'bold',
+                color: '#303030',
+                fontSize: '24px',
               }}
             >
-              <AccountCircleIcon />
-            </Avatar>
-            <Typography variant="h5" style={{ fontWeight: 'bold' }}>
               Mantenimiento de clientes
             </Typography>
           </Box>
           <Box>
             <Button
               variant="contained"
-              color="primary"
-              startIcon={<SaveIcon />}
+              startIcon={<SaveIcon style={{ color: '#303030' }} />}
               onClick={handleSubmit}
-              style={{ marginRight: 10 }}
+              style={{
+                marginRight: 10,
+                backgroundColor: '#F0F0F0',
+                color: '#303030',
+                textTransform: 'none',
+                fontWeight: 600,
+                border: '1px solid #d0d0d0',
+              }}
             >
               Guardar
             </Button>
             <Button
-              variant="outlined"
-              startIcon={<ArrowBackIcon />}
+              variant="contained"
+              startIcon={<ArrowBackIcon style={{ color: '#303030' }} />}
               onClick={() => history.push('/consulta-clientes')}
+              style={{
+                backgroundColor: '#F0F0F0',
+                color: '#303030',
+                textTransform: 'none',
+                border: '1px solid #d0d0d0',
+                fontWeight: 500,
+              }}
             >
               Regresar
             </Button>
           </Box>
         </Box>
 
-        <Paper elevation={2} style={{ padding: 30 }}>
+        <Paper
+          elevation={0}
+          style={{
+            padding: 30,
+            backgroundColor: '#ffffff',
+            borderRadius: 0,
+          }}
+        >
           <form onSubmit={handleSubmit}>
             <Grid container spacing={3}>
               <Grid item xs={12} sm={4}>
-                <Box
-                  display="flex"
-                  flexDirection="column"
-                  alignItems="center"
-                  marginBottom={2}
-                >
-                  <input
-                    accept="image/*"
-                    style={{ display: 'none' }}
-                    id="image-upload"
-                    type="file"
-                    onChange={handleImageChange}
-                  />
-                  <label htmlFor="image-upload">
-                    <IconButton
-                      color="primary"
-                      component="span"
-                      style={{ marginBottom: 10 }}
-                    >
-                      <PhotoCameraIcon />
-                    </IconButton>
-                  </label>
-                  {imagenPreview ? (
-                    <Avatar
-                      src={imagenPreview}
-                      style={{ width: 120, height: 120 }}
-                    />
-                  ) : (
-                    <Avatar
-                      style={{
-                        width: 120,
-                        height: 120,
-                        backgroundColor: '#e0e0e0',
-                      }}
-                    >
-                      <AccountCircleIcon style={{ fontSize: 80 }} />
-                    </Avatar>
-                  )}
-                </Box>
+                <TextField
+                  fullWidth
+                  label="Identificación *"
+                  name="identificacion"
+                  value={formData.identificacion}
+                  onChange={handleChange}
+                  error={!!errors.identificacion}
+                  helperText={errors.identificacion}
+                  variant="outlined"
+                  InputProps={{
+                    style: { padding: '3px 5px' },
+                  }}
+                  InputLabelProps={{ style: { color: '#303030' } }}
+                />
               </Grid>
-
-              <Grid item xs={12} sm={8}>
-                <Grid container spacing={3}>
-                  <Grid item xs={12} sm={4}>
-                    <TextField
-                      fullWidth
-                      label="Identificación *"
-                      name="identificacion"
-                      value={formData.identificacion}
-                      onChange={handleChange}
-                      error={!!errors.identificacion}
-                      helperText={errors.identificacion}
-                      variant="outlined"
-                      size="small"
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={4}>
-                    <TextField
-                      fullWidth
-                      label="Nombre *"
-                      name="nombre"
-                      value={formData.nombre}
-                      onChange={handleChange}
-                      error={!!errors.nombre}
-                      helperText={errors.nombre}
-                      variant="outlined"
-                      size="small"
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={4}>
-                    <TextField
-                      fullWidth
-                      label="Apellidos *"
-                      name="apellidos"
-                      value={formData.apellidos}
-                      onChange={handleChange}
-                      error={!!errors.apellidos}
-                      helperText={errors.apellidos}
-                      variant="outlined"
-                      size="small"
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={4}>
-                    <TextField
-                      fullWidth
-                      select
-                      label="Género *"
-                      name="sexo"
-                      value={formData.sexo}
-                      onChange={handleChange}
-                      error={!!errors.sexo}
-                      helperText={errors.sexo}
-                      variant="outlined"
-                      size="small"
-                    >
-                      <MenuItem value="M">Masculino</MenuItem>
-                      <MenuItem value="F">Femenino</MenuItem>
-                    </TextField>
-                  </Grid>
-                  <Grid item xs={12} sm={4}>
-                    <TextField
-                      fullWidth
-                      label="Fecha de nacimiento *"
-                      name="fNacimiento"
-                      type="date"
-                      value={formData.fNacimiento}
-                      onChange={handleChange}
-                      error={!!errors.fNacimiento}
-                      helperText={errors.fNacimiento}
-                      variant="outlined"
-                      size="small"
-                      InputLabelProps={{
-                        shrink: true,
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={4}>
-                    <TextField
-                      fullWidth
-                      label="Fecha de afiliación *"
-                      name="fAfiliacion"
-                      type="date"
-                      value={formData.fAfiliacion}
-                      onChange={handleChange}
-                      error={!!errors.fAfiliacion}
-                      helperText={errors.fAfiliacion}
-                      variant="outlined"
-                      size="small"
-                      InputLabelProps={{
-                        shrink: true,
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={4}>
-                    <TextField
-                      fullWidth
-                      label="Teléfono Celular *"
-                      name="telefonoCelular"
-                      value={formData.telefonoCelular}
-                      onChange={handleChange}
-                      error={!!errors.telefonoCelular}
-                      helperText={errors.telefonoCelular}
-                      variant="outlined"
-                      size="small"
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={4}>
-                    <TextField
-                      fullWidth
-                      label="Teléfono Otro"
-                      name="otroTelefono"
-                      value={formData.otroTelefono}
-                      onChange={handleChange}
-                      error={!!errors.otroTelefono}
-                      helperText={errors.otroTelefono}
-                      variant="outlined"
-                      size="small"
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={4}>
-                    <TextField
-                      fullWidth
-                      select
-                      label="Interes *"
-                      name="interesFK"
-                      value={formData.interesFK}
-                      onChange={handleChange}
-                      error={!!errors.interesFK}
-                      helperText={errors.interesFK}
-                      variant="outlined"
-                      size="small"
-                    >
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  label="Nombre *"
+                  name="nombre"
+                  value={formData.nombre}
+                  onChange={handleChange}
+                  error={!!errors.nombre}
+                  helperText={errors.nombre}
+                  variant="outlined"
+                  InputProps={{
+                    style: { padding: '3px 5px'},
+                  }}
+                  InputLabelProps={{ style: { color: '#303030' } }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  label="Apellidos *"
+                  name="apellidos"
+                  value={formData.apellidos}
+                  onChange={handleChange}
+                  error={!!errors.apellidos}
+                  helperText={errors.apellidos}
+                  variant="outlined"
+                  InputProps={{
+                    style: { padding: '3px 5px'},
+                  }}
+                  InputLabelProps={{ style: { color: '#303030' } }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  select
+                  label="Género *"
+                  name="sexo"
+                  value={formData.sexo}
+                  onChange={handleChange}
+                  error={!!errors.sexo}
+                  helperText={errors.sexo}
+                  variant="outlined"
+                  InputProps={{
+                    style: { padding: '3px 5px'},
+                  }}
+                  InputLabelProps={{ style: { color: '#303030' } }}
+                >
+                  <MenuItem value="M">Masculino</MenuItem>
+                  <MenuItem value="F">Femenino</MenuItem>
+                </TextField>
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  label="Fecha de nacimiento *"
+                  name="fNacimiento"
+                  type="date"
+                  value={formData.fNacimiento}
+                  onChange={handleChange}
+                  error={!!errors.fNacimiento}
+                  helperText={errors.fNacimiento}
+                  variant="outlined"
+                  InputProps={{
+                    style: {padding: '3px 5px'},
+                  }}
+                  InputLabelProps={{
+                    shrink: true,
+                    style: { color: '#303030' },
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  label="Fecha de afiliación *"
+                  name="fAfiliacion"
+                  type="date"
+                  value={formData.fAfiliacion}
+                  onChange={handleChange}
+                  error={!!errors.fAfiliacion}
+                  helperText={errors.fAfiliacion}
+                  variant="outlined"
+                  InputProps={{
+                    style: { padding: '3px 5px' },
+                  }}
+                  InputLabelProps={{
+                    shrink: true,
+                    style: { color: '#303030' },
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  label="Teléfono Celular *"
+                  name="telefonoCelular"
+                  value={formData.telefonoCelular}
+                  onChange={handleChange}
+                  error={!!errors.telefonoCelular}
+                  helperText={errors.telefonoCelular}
+                  variant="outlined"
+                  InputProps={{
+                    style: { padding: '3px 5px' },
+                  }}
+                  InputLabelProps={{ style: { color: '#303030' } }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  label="Teléfono Otro"
+                  name="otroTelefono"
+                  value={formData.otroTelefono}
+                  onChange={handleChange}
+                  error={!!errors.otroTelefono}
+                  helperText={errors.otroTelefono}
+                  variant="outlined"
+                  InputProps={{
+                    style: { padding: '3px 5px' },
+                  }}
+                  InputLabelProps={{ style: { color: '#303030' } }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  select
+                  label="Interes *"
+                  name="interesFK"
+                  value={formData.interesFK}
+                  onChange={handleChange}
+                  error={!!errors.interesFK}
+                  helperText={errors.interesFK}
+                  variant="outlined"
+                  InputProps={{
+                    style: { padding: '3px 5px' },
+                  }}
+                  InputLabelProps={{ style: { color: '#303030' } }}
+                >
                       <MenuItem value="">
                         <em>Seleccione</em>
                       </MenuItem>
@@ -462,40 +464,43 @@ const MantenimientoClientes = () => {
                         </MenuItem>
                       ))}
                     </TextField>
-                  </Grid>
-                  <Grid item xs={12}>
-                    <TextField
-                      fullWidth
-                      label="Dirección *"
-                      name="direccion"
-                      value={formData.direccion}
-                      onChange={handleChange}
-                      error={!!errors.direccion}
-                      helperText={errors.direccion}
-                      variant="outlined"
-                      size="small"
-                    />
-                  </Grid>
-                  <Grid item xs={12}>
-                    <TextField
-                      fullWidth
-                      label="Reseña"
-                      name="resenaPersonal"
-                      value={formData.resenaPersonal}
-                      onChange={handleChange}
-                      error={!!errors.resenaPersonal}
-                      helperText={errors.resenaPersonal}
-                      variant="outlined"
-                      multiline
-                      rows={4}
-                      size="small"
-                    />
-                  </Grid>
-                </Grid>
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  label="Dirección *"
+                  name="direccion"
+                  value={formData.direccion}
+                  onChange={handleChange}
+                  error={!!errors.direccion}
+                  helperText={errors.direccion}
+                  variant="outlined"
+                  InputProps={{
+                    style: { padding: '3px 5px', width: '100%' },
+                  }}
+                  InputLabelProps={{ style: { color: '#303030' } }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  label="Reseña"
+                  name="resenaPersonal"
+                  value={formData.resenaPersonal}
+                  onChange={handleChange}
+                  error={!!errors.resenaPersonal}
+                  helperText={errors.resenaPersonal}
+                  variant="outlined"
+                  InputProps={{
+                    style: { width: '100%', padding: '3px 5px' },
+                  }}
+                  InputLabelProps={{ style: { color: '#303030' } }}
+                />
               </Grid>
             </Grid>
           </form>
         </Paper>
+        </Box>
       </Box>
     </Layout>
   );

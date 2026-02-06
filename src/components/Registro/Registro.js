@@ -117,7 +117,7 @@ const Registro = () => {
         >
           <Typography
             variant="h5"
-            style={{ marginBottom: 30, color: '#424242' }}
+            style={{ marginBottom: 30, color: '#424242', textAlign: 'center' }}
           >
             Registro
           </Typography>
