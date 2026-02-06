@@ -107,17 +107,6 @@ const Login = () => {
       }}
     >
       <Container maxWidth="sm">
-        <Typography
-          variant="h4"
-          style={{
-            fontWeight: 'bold',
-            fontStyle: 'italic',
-            marginBottom: 20,
-            color: '#424242',
-          }}
-        >
-          Login
-        </Typography>
         <Paper
           elevation={3}
           style={{
@@ -127,7 +116,7 @@ const Login = () => {
         >
           <Typography
             variant="h5"
-            style={{ marginBottom: 30, color: '#424242' }}
+            style={{ marginBottom: 30, color: '#424242', textAlign: 'center' }}
           >
             Iniciar Sesión
           </Typography>
@@ -194,7 +183,7 @@ const Login = () => {
             >
               INICIAR SESIÓN
             </Button>
-            <Box textAlign="center">
+            <Box textAlign="left">
               <Typography variant="body2" style={{ color: '#1976d2' }}>
                 ¿No tiene una cuenta?
               </Typography>
