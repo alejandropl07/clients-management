@@ -245,6 +245,7 @@ const ConsultaClientes = () => {
                       color: '#FFFFFF',
                       fontWeight: 'bold',
                       fontSize: '14px',
+                      borderRight: '1px solid rgba(255,255,255,0.3)',
                     }}
                   >
                     Identificación
@@ -254,6 +255,7 @@ const ConsultaClientes = () => {
                       color: '#FFFFFF',
                       fontWeight: 'bold',
                       fontSize: '14px',
+                      borderRight: '1px solid rgba(255,255,255,0.3)',
                     }}
                   >
                     Nombre completo
@@ -281,15 +283,18 @@ const ConsultaClientes = () => {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  clientes.map((cliente) => (
+                  clientes.map((cliente, index) => (
                     <TableRow
                       key={getClienteId(cliente)}
-                      style={{ backgroundColor: '#ffffff' }}
+                      style={{
+                        backgroundColor: index % 2 === 0 ? '#ffffff' : '#f5f5f5',
+                      }}
                     >
                       <TableCell
                         style={{
                           color: '#7A8FA6',
                           borderBottom: '1px solid #e0e0e0',
+                          borderRight: '1px solid #e0e0e0',
                         }}
                       >
                         {cliente.identificacion}
@@ -298,6 +303,7 @@ const ConsultaClientes = () => {
                         style={{
                           color: '#7A8FA6',
                           borderBottom: '1px solid #e0e0e0',
+                          borderRight: '1px solid #e0e0e0',
                         }}
                       >
                         {getClienteNombreCompleto(cliente)}
