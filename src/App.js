@@ -11,6 +11,7 @@ import Home from './components/Home/Home';
 import ConsultaClientes from './components/ConsultaClientes/ConsultaClientes';
 import MantenimientoClientes from './components/MantenimientoClientes/MantenimientoClientes';
 import Error404 from './components/Error404/Error404';
+import { ROUTES } from './constants/routes';
 
 const theme = createMuiTheme({
   palette: {
@@ -23,6 +24,31 @@ const theme = createMuiTheme({
     },
   },
 });
+
+const ROUTE_CONFIG = [
+  { path: ROUTES.LOGIN, component: Login, exact: true, public: true },
+  { path: ROUTES.REGISTRO, component: Registro, exact: true, public: true },
+  { path: ROUTES.HOME, component: Home, exact: true, private: true },
+  {
+    path: ROUTES.CONSULTA_CLIENTES,
+    component: ConsultaClientes,
+    exact: true,
+    private: true,
+  },
+  {
+    path: ROUTES.MANTENIMIENTO_CLIENTES,
+    component: MantenimientoClientes,
+    exact: true,
+    private: true,
+  },
+  {
+    path: ROUTES.MANTENIMIENTO_CLIENTES_EDIT,
+    component: MantenimientoClientes,
+    exact: true,
+    private: true,
+  },
+  { path: ROUTES.ERROR_404, component: Error404, exact: true, public: true },
+];
 
 function App() {
   return (
@@ -38,30 +64,28 @@ function App() {
         <AuthProvider>
           <Router>
             <Switch>
-              <Route exact path="/login" component={Login} />
-              <Route exact path="/registro" component={Registro} />
-              <PrivateRoute exact path="/home" component={Home} />
-              <PrivateRoute
-                exact
-                path="/consulta-clientes"
-                component={ConsultaClientes}
-              />
-              <PrivateRoute
-                exact
-                path="/mantenimiento-clientes"
-                component={MantenimientoClientes}
-              />
-              <PrivateRoute
-                exact
-                path="/mantenimiento-clientes/:id"
-                component={MantenimientoClientes}
-              />
-              <Route exact path="/404" component={Error404} />
-              <Route exact path="/">
-                <Redirect to="/login" />
+              {ROUTE_CONFIG.map(({ path, component: Component, exact, public: isPublic, private: isPrivate }) =>
+                isPrivate ? (
+                  <PrivateRoute
+                    key={path}
+                    exact={exact}
+                    path={path}
+                    component={Component}
+                  />
+                ) : (
+                  <Route
+                    key={path}
+                    exact={exact}
+                    path={path}
+                    component={Component}
+                  />
+                )
+              )}
+              <Route exact path={ROUTES.ROOT}>
+                <Redirect to={ROUTES.LOGIN} />
               </Route>
               <Route path="*">
-                <Redirect to="/404" />
+                <Redirect to={ROUTES.ERROR_404} />
               </Route>
             </Switch>
           </Router>
@@ -72,4 +96,3 @@ function App() {
 }
 
 export default App;
-

@@ -16,22 +16,32 @@ import { Visibility, VisibilityOff } from '@material-ui/icons';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services/api';
 import { useSnackbar } from 'notistack';
+import { ROUTES } from '../../constants/routes';
+import { useForm } from '../../hooks/useForm';
+
+const INITIAL_VALUES = { username: '', password: '', rememberMe: false };
+
+const validateLogin = (values) => {
+  const errors = {};
+  if (!values.username?.trim()) errors.username = 'El usuario es requerido';
+  if (!values.password) errors.password = 'La contraseña es requerida';
+  return errors;
+};
 
 const Login = () => {
   const history = useHistory();
   const { login, user } = useAuth();
   const { enqueueSnackbar } = useSnackbar();
-  const [formData, setFormData] = useState({
-    username: '',
-    password: '',
-    rememberMe: false,
-  });
   const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState({});
+  const { formData, setFormData, errors, handleChange, validateForm } = useForm(
+    INITIAL_VALUES,
+    validateLogin
+  );
 
   useEffect(() => {
     if (user) {
-      history.push('/home');
+      history.push(ROUTES.HOME);
+      return;
     }
     const rememberedUsername = localStorage.getItem('rememberUsername');
     if (rememberedUsername) {
@@ -41,36 +51,11 @@ const Login = () => {
         rememberMe: true,
       }));
     }
-  }, [user, history]);
-
-  const handleChange = (e) => {
-    const { name, value, checked } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: name === 'rememberMe' ? checked : value,
-    }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
-    }
-  };
-
-  const validate = () => {
-    const newErrors = {};
-    if (!formData.username.trim()) {
-      newErrors.username = 'El usuario es requerido';
-    }
-    if (!formData.password) {
-      newErrors.password = 'La contraseña es requerida';
-    }
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  }, [user, history, setFormData]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validate()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     try {
       const response = await authService.login(
@@ -86,7 +71,7 @@ const Login = () => {
       }
 
       enqueueSnackbar('Inicio de sesión exitoso', { variant: 'success' });
-      history.push('/home');
+      history.push(ROUTES.HOME);
     } catch (error) {
       enqueueSnackbar(
         error.response?.data?.message ||
@@ -107,13 +92,7 @@ const Login = () => {
       }}
     >
       <Container maxWidth="sm">
-        <Paper
-          elevation={3}
-          style={{
-            padding: 40,
-            backgroundColor: '#fafafa',
-          }}
-        >
+        <Paper elevation={3} style={{ padding: 40, backgroundColor: '#fafafa' }}>
           <Typography
             variant="h5"
             style={{ marginBottom: 30, color: '#424242', textAlign: 'center' }}
@@ -147,8 +126,9 @@ const Login = () => {
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
-                      onClick={() => setShowPassword(!showPassword)}
+                      onClick={() => setShowPassword((prev) => !prev)}
                       edge="end"
+                      aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     >
                       {showPassword ? <VisibilityOff /> : <Visibility />}
                     </IconButton>
@@ -176,7 +156,6 @@ const Login = () => {
                 marginTop: 20,
                 marginBottom: 20,
                 padding: 12,
-                backgroundColor: '#1976d2',
                 textTransform: 'uppercase',
                 fontWeight: 'bold',
               }}
@@ -184,19 +163,15 @@ const Login = () => {
               INICIAR SESIÓN
             </Button>
             <Box textAlign="left">
-              <Typography variant="body2" style={{ color: '#1976d2' }}>
-                ¿No tiene una cuenta?
+              <Typography variant="body2" color="primary">
+                ¿No tiene una cuenta?{' '}
+                <Link
+                  to={ROUTES.REGISTRO}
+                  style={{ textDecoration: 'none', fontWeight: 500 }}
+                >
+                  Regístrese
+                </Link>
               </Typography>
-              <Link
-                to="/registro"
-                style={{
-                  textDecoration: 'none',
-                  color: '#1976d2',
-                  fontWeight: 500,
-                }}
-              >
-                Regístrese
-              </Link>
             </Box>
           </form>
         </Paper>
@@ -206,4 +181,3 @@ const Login = () => {
 };
 
 export default Login;
-

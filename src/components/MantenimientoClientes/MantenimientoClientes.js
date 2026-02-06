@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { useHistory, useParams } from "react-router-dom";
+import React, { useState, useEffect, useCallback } from 'react';
+import { useHistory, useParams } from 'react-router-dom';
 import {
   Box,
   Typography,
@@ -10,237 +10,247 @@ import {
   Paper,
   Avatar,
   IconButton,
-  Divider
-} from "@material-ui/core";
+  Divider,
+} from '@material-ui/core';
 import {
   Save as SaveIcon,
   ArrowBack as ArrowBackIcon,
   AccountCircle as AccountCircleIcon,
-} from "@material-ui/icons";
-import Layout from "../Layout/Layout";
-import { clienteService, interesesService } from "../../services/api";
-import { useAuth } from "../../context/AuthContext";
-import { useSnackbar } from "notistack";
+} from '@material-ui/icons';
+import Layout from '../Layout/Layout';
+import { clienteService, interesesService } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
+import { useApiError } from '../../hooks/useApiError';
+import { useForm } from '../../hooks/useForm';
+import { ROUTES } from '../../constants/routes';
+
+const INITIAL_FORM_DATA = {
+  nombre: '',
+  apellidos: '',
+  identificacion: '',
+  telefonoCelular: '',
+  otroTelefono: '',
+  direccion: '',
+  fNacimiento: '',
+  fAfiliacion: '',
+  sexo: '',
+  resenaPersonal: '',
+  imagen: '',
+  interesFK: '',
+};
+
+const MAX_LENGTHS = {
+  nombre: 50,
+  apellidos: 100,
+  identificacion: 20,
+  telefonoCelular: 20,
+  otroTelefono: 20,
+  direccion: 200,
+  resenaPersonal: 200,
+};
+
+const validateMantenimiento = (values) => {
+  const errors = {};
+  if (!values.nombre?.trim()) {
+    errors.nombre = 'El nombre es requerido';
+  } else if (values.nombre.length > MAX_LENGTHS.nombre) {
+    errors.nombre = `El nombre no puede exceder ${MAX_LENGTHS.nombre} caracteres`;
+  }
+  if (!values.apellidos?.trim()) {
+    errors.apellidos = 'Los apellidos son requeridos';
+  } else if (values.apellidos.length > MAX_LENGTHS.apellidos) {
+    errors.apellidos = `Los apellidos no pueden exceder ${MAX_LENGTHS.apellidos} caracteres`;
+  }
+  if (!values.identificacion?.trim()) {
+    errors.identificacion = 'La identificación es requerida';
+  } else if (values.identificacion.length > MAX_LENGTHS.identificacion) {
+    errors.identificacion = `La identificación no puede exceder ${MAX_LENGTHS.identificacion} caracteres`;
+  }
+  if (!values.telefonoCelular?.trim()) {
+    errors.telefonoCelular = 'El teléfono celular es requerido';
+  } else if (values.telefonoCelular.length > MAX_LENGTHS.telefonoCelular) {
+    errors.telefonoCelular = `El teléfono celular no puede exceder ${MAX_LENGTHS.telefonoCelular} caracteres`;
+  }
+  if (values.otroTelefono?.length > MAX_LENGTHS.otroTelefono) {
+    errors.otroTelefono = `El otro teléfono no puede exceder ${MAX_LENGTHS.otroTelefono} caracteres`;
+  }
+  if (!values.direccion?.trim()) {
+    errors.direccion = 'La dirección es requerida';
+  } else if (values.direccion.length > MAX_LENGTHS.direccion) {
+    errors.direccion = `La dirección no puede exceder ${MAX_LENGTHS.direccion} caracteres`;
+  }
+  if (!values.fNacimiento) {
+    errors.fNacimiento = 'La fecha de nacimiento es requerida';
+  }
+  if (!values.fAfiliacion) {
+    errors.fAfiliacion = 'La fecha de afiliación es requerida';
+  }
+  if (!values.sexo) {
+    errors.sexo = 'El género es requerido';
+  }
+  if (values.resenaPersonal?.length > MAX_LENGTHS.resenaPersonal) {
+    errors.resenaPersonal = `La reseña no puede exceder ${MAX_LENGTHS.resenaPersonal} caracteres`;
+  }
+  if (!values.interesFK) {
+    errors.interesFK = 'El interés es requerido';
+  }
+  return errors;
+};
+
+const formatDateForInput = (isoString) =>
+  isoString ? isoString.split('T')[0] : '';
+
+const buildClientePayload = (formData, userid, id = null) => {
+  const base = {
+    nombre: formData.nombre,
+    apellidos: formData.apellidos,
+    identificacion: formData.identificacion,
+    celular: formData.telefonoCelular,
+    otroTelefono: formData.otroTelefono || '',
+    direccion: formData.direccion,
+    fNacimiento: formData.fNacimiento,
+    fAfiliacion: formData.fAfiliacion,
+    sexo: formData.sexo,
+    resennaPersonal: formData.resenaPersonal || '',
+    imagen: formData.imagen || '',
+    interesFK: formData.interesFK,
+    usuarioId: userid,
+  };
+  if (id) {
+    return { ...base, id };
+  }
+  return {
+    ...base,
+    fNacimiento: formData.fNacimiento
+      ? new Date(formData.fNacimiento).toISOString()
+      : '',
+    fAfiliacion: formData.fAfiliacion
+      ? new Date(formData.fAfiliacion).toISOString()
+      : '',
+  };
+};
 
 const MantenimientoClientes = () => {
   const history = useHistory();
   const { id } = useParams();
   const { user } = useAuth();
-  const { enqueueSnackbar } = useSnackbar();
+  const { showError, showSuccess } = useApiError();
   const [intereses, setIntereses] = useState([]);
-  const [formData, setFormData] = useState({
-    nombre: "",
-    apellidos: "",
-    identificacion: "",
-    telefonoCelular: "",
-    otroTelefono: "",
-    direccion: "",
-    fNacimiento: "",
-    fAfiliacion: "",
-    sexo: "",
-    resenaPersonal: "",
-    imagen: "",
-    interesFK: "",
-  });
-  const [errors, setErrors] = useState({});
-  const [imagenPreview, setImagenPreview] = useState("");
+  const [imagenPreview, setImagenPreview] = useState('');
+  const { formData, setFormData, errors, handleChange, validateForm } = useForm(
+    INITIAL_FORM_DATA,
+    validateMantenimiento
+  );
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64String = reader.result.split(",")[1];
-        setFormData((prev) => ({ ...prev, imagen: base64String }));
-        setImagenPreview(reader.result);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  useEffect(() => {
-    cargarIntereses();
-    if (id) {
-      cargarCliente();
-    }
-  }, [id]);
-
-  const cargarIntereses = async () => {
+  const cargarIntereses = useCallback(async () => {
     try {
       const data = await interesesService.listado();
       setIntereses(data || []);
     } catch (error) {
-      enqueueSnackbar("Error al cargar intereses", { variant: "error" });
+      showError(error, 'Error al cargar intereses');
     }
-  };
+  }, [showError]);
 
-  const cargarCliente = async () => {
+  const cargarCliente = useCallback(async () => {
+    if (!id) return;
     try {
       const data = await clienteService.obtener(id);
-      const fechaNacimiento = data.fNacimiento
-        ? data.fNacimiento.split("T")[0]
-        : "";
-      const fechaAfiliacion = data.fAfiliacion
-        ? data.fAfiliacion.split("T")[0]
-        : "";
-
-      setFormData({
-        nombre: data.nombre || "",
-        apellidos: data.apellidos || "",
-        identificacion: data.identificacion || "",
-        telefonoCelular: data.telefonoCelular || "",
-        otroTelefono: data.otroTelefono || "",
-        direccion: data.direccion || "",
-        fNacimiento: fechaNacimiento,
-        fAfiliacion: fechaAfiliacion,
-        sexo: data.sexo || "",
-        resenaPersonal: data.resenaPersonal || "",
-        imagen: data.imagen || "",
-        interesFK: data.interesesId || "",
-      });
+      const newFormData = {
+        nombre: data.nombre || '',
+        apellidos: data.apellidos || '',
+        identificacion: data.identificacion || '',
+        telefonoCelular: data.telefonoCelular || '',
+        otroTelefono: data.otroTelefono || '',
+        direccion: data.direccion || '',
+        fNacimiento: formatDateForInput(data.fNacimiento),
+        fAfiliacion: formatDateForInput(data.fAfiliacion),
+        sexo: data.sexo || '',
+        resenaPersonal: data.resenaPersonal || '',
+        imagen: data.imagen || '',
+        interesFK: data.interesesId || '',
+      };
+      setFormData(newFormData);
       if (data.imagen) {
         setImagenPreview(`data:image/jpeg;base64,${data.imagen}`);
       }
     } catch (error) {
-      enqueueSnackbar("Error al cargar cliente", { variant: "error" });
+      showError(error, 'Error al cargar cliente');
     }
-  };
+  }, [id, setFormData, showError]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
-    }
-  };
+  useEffect(() => {
+    cargarIntereses();
+  }, [cargarIntereses]);
 
-  const validate = () => {
-    const newErrors = {};
-    if (!formData.nombre.trim()) {
-      newErrors.nombre = "El nombre es requerido";
-    } else if (formData.nombre.length > 50) {
-      newErrors.nombre = "El nombre no puede exceder 50 caracteres";
+  useEffect(() => {
+    if (id) {
+      cargarCliente();
     }
-    if (!formData.apellidos.trim()) {
-      newErrors.apellidos = "Los apellidos son requeridos";
-    } else if (formData.apellidos.length > 100) {
-      newErrors.apellidos = "Los apellidos no pueden exceder 100 caracteres";
-    }
-    if (!formData.identificacion.trim()) {
-      newErrors.identificacion = "La identificación es requerida";
-    } else if (formData.identificacion.length > 20) {
-      newErrors.identificacion =
-        "La identificación no puede exceder 20 caracteres";
-    }
-    if (!formData.telefonoCelular.trim()) {
-      newErrors.telefonoCelular = "El teléfono celular es requerido";
-    } else if (formData.telefonoCelular.length > 20) {
-      newErrors.telefonoCelular =
-        "El teléfono celular no puede exceder 20 caracteres";
-    }
-    if (formData.otroTelefono.length > 20) {
-      newErrors.otroTelefono =
-        "El otro teléfono no puede exceder 20 caracteres";
-    }
-    if (!formData.direccion.trim()) {
-      newErrors.direccion = "La dirección es requerida";
-    } else if (formData.direccion.length > 200) {
-      newErrors.direccion = "La dirección no puede exceder 200 caracteres";
-    }
-    if (!formData.fNacimiento) {
-      newErrors.fNacimiento = "La fecha de nacimiento es requerida";
-    }
-    if (!formData.fAfiliacion) {
-      newErrors.fAfiliacion = "La fecha de afiliación es requerida";
-    }
-    if (!formData.sexo) {
-      newErrors.sexo = "El género es requerido";
-    }
-    if (formData.resenaPersonal.length > 200) {
-      newErrors.resenaPersonal = "La reseña no puede exceder 200 caracteres";
-    }
-    if (!formData.interesFK) {
-      newErrors.interesFK = "El interés es requerido";
-    }
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  }, [id, cargarCliente]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validate()) {
-      return;
-    }
+  const handleImageChange = useCallback(
+    (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result.split(',')[1];
+        setFormData((prev) => ({ ...prev, imagen: base64String }));
+        setImagenPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    },
+    [setFormData]
+  );
 
-    try {
-      if (id) {
-        await clienteService.actualizar({
-          id,
-          nombre: formData.nombre,
-          apellidos: formData.apellidos,
-          identificacion: formData.identificacion,
-          celular: formData.telefonoCelular,
-          otroTelefono: formData.otroTelefono,
-          direccion: formData.direccion,
-          fNacimiento: formData.fNacimiento,
-          fAfiliacion: formData.fAfiliacion,
-          sexo: formData.sexo,
-          resennaPersonal: formData.resenaPersonal,
-          imagen: formData.imagen,
-          interesFK: formData.interesFK,
-          usuarioId: user?.userid,
-        });
-        enqueueSnackbar("Cliente actualizado correctamente", {
-          variant: "success",
-        });
-      } else {
-        await clienteService.crear({
-          nombre: formData.nombre,
-          apellidos: formData.apellidos,
-          identificacion: formData.identificacion,
-          celular: formData.telefonoCelular,
-          otroTelefono: formData.otroTelefono || '',
-          direccion: formData.direccion,
-          fNacimiento: formData.fNacimiento ? new Date(formData.fNacimiento).toISOString() : '',
-          fAfiliacion: formData.fAfiliacion ? new Date(formData.fAfiliacion).toISOString() : '',
-          sexo: formData.sexo,
-          resennaPersonal: formData.resenaPersonal || '',
-          imagen: formData.imagen || '',
-          interesFK: formData.interesFK,
-          usuarioId: user?.userid,
-        });
-        enqueueSnackbar("Cliente creado correctamente", {
-          variant: "success",
-        });
+  const handleSubmit = useCallback(
+    async (e) => {
+      e.preventDefault();
+      if (!validateForm()) return;
+
+      try {
+        const payload = buildClientePayload(
+          formData,
+          user?.userid,
+          id || undefined
+        );
+
+        if (id) {
+          await clienteService.actualizar(payload);
+          showSuccess('Cliente actualizado correctamente');
+        } else {
+          await clienteService.crear(payload);
+          showSuccess('Cliente creado correctamente');
+        }
+        history.push(ROUTES.CONSULTA_CLIENTES);
+      } catch (error) {
+        showError(
+          error,
+          `Error al ${id ? 'actualizar' : 'crear'} cliente`
+        );
       }
-      history.push("/consulta-clientes");
-    } catch (error) {
-      enqueueSnackbar(
-        error.response?.data?.message ||
-          `Error al ${id ? "actualizar" : "crear"} cliente`,
-        { variant: "error" },
-      );
-    }
-  };
+    },
+    [formData, user?.userid, id, validateForm, history, showError, showSuccess]
+  );
+
+  const inputProps = { style: { padding: '3px 5px' } };
+  const inputLabelProps = { style: { color: '#303030' } };
 
   return (
     <Layout>
       <Box
         style={{
-          backgroundColor: "#f8f9fa",
-          minHeight: "calc(100vh - 64px)",
+          backgroundColor: '#f8f9fa',
+          minHeight: 'calc(100vh - 64px)',
           padding: 24,
         }}
       >
         <Box
           style={{
             borderRadius: 8,
-            overflow: "hidden",
+            overflow: 'hidden',
             boxShadow:
-              "0 2px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06)",
+              '0 2px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06)',
           }}
         >
           <Box
@@ -248,38 +258,29 @@ const MantenimientoClientes = () => {
             justifyContent="space-between"
             alignItems="center"
             style={{
-              backgroundColor: " #ffffff",
-              padding: "16px 30px",
+              backgroundColor: '#ffffff',
+              padding: '16px 30px',
               borderRadius: 0,
             }}
           >
             <Box display="flex" alignItems="center" style={{ marginRight: 16 }}>
               <input
                 accept="image/*"
-                style={{ display: "none" }}
+                style={{ display: 'none' }}
                 id="image-upload"
                 type="file"
                 onChange={handleImageChange}
               />
               <label htmlFor="image-upload">
-                <IconButton
-                  component="span"
-                  style={{ padding: 0, marginRight: 12 }}
-                >
+                <IconButton component="span" style={{ padding: 0, marginRight: 12 }}>
                   {imagenPreview ? (
                     <Avatar
                       src={imagenPreview}
-                      style={{
-                        width: 40,
-                        height: 40,
-                      }}
+                      style={{ width: 40, height: 40 }}
                     />
                   ) : (
                     <AccountCircleIcon
-                      style={{
-                        fontSize: 40,
-                        color: "#303030",
-                      }}
+                      style={{ fontSize: 40, color: '#303030' }}
                     />
                   )}
                 </IconButton>
@@ -287,9 +288,9 @@ const MantenimientoClientes = () => {
               <Typography
                 variant="h5"
                 style={{
-                  fontWeight: "bold",
-                  color: "#303030",
-                  fontSize: "24px",
+                  fontWeight: 'bold',
+                  color: '#303030',
+                  fontSize: '24px',
                 }}
               >
                 Mantenimiento de clientes
@@ -298,28 +299,28 @@ const MantenimientoClientes = () => {
             <Box>
               <Button
                 variant="contained"
-                startIcon={<SaveIcon style={{ color: "#303030" }} />}
+                startIcon={<SaveIcon style={{ color: '#303030' }} />}
                 onClick={handleSubmit}
                 style={{
                   marginRight: 10,
-                  backgroundColor: "#F0F0F0",
-                  color: "#303030",
-                  textTransform: "none",
+                  backgroundColor: '#F0F0F0',
+                  color: '#303030',
+                  textTransform: 'none',
                   fontWeight: 600,
-                  border: "1px solid #d0d0d0",
+                  border: '1px solid #d0d0d0',
                 }}
               >
                 Guardar
               </Button>
               <Button
                 variant="contained"
-                startIcon={<ArrowBackIcon style={{ color: "#303030" }} />}
-                onClick={() => history.push("/consulta-clientes")}
+                startIcon={<ArrowBackIcon style={{ color: '#303030' }} />}
+                onClick={() => history.push(ROUTES.CONSULTA_CLIENTES)}
                 style={{
-                  backgroundColor: "#F0F0F0",
-                  color: "#303030",
-                  textTransform: "none",
-                  border: "1px solid #d0d0d0",
+                  backgroundColor: '#F0F0F0',
+                  color: '#303030',
+                  textTransform: 'none',
+                  border: '1px solid #d0d0d0',
                   fontWeight: 600,
                 }}
               >
@@ -327,13 +328,13 @@ const MantenimientoClientes = () => {
               </Button>
             </Box>
           </Box>
-            <Divider />
+          <Divider />
 
           <Paper
             elevation={0}
             style={{
               padding: 30,
-              backgroundColor: "#ffffff",
+              backgroundColor: '#ffffff',
               borderRadius: 0,
             }}
           >
@@ -349,10 +350,8 @@ const MantenimientoClientes = () => {
                     error={!!errors.identificacion}
                     helperText={errors.identificacion}
                     variant="outlined"
-                    InputProps={{
-                      style: { padding: "3px 5px" },
-                    }}
-                    InputLabelProps={{ style: { color: "#303030" } }}
+                    InputProps={inputProps}
+                    InputLabelProps={inputLabelProps}
                   />
                 </Grid>
                 <Grid item xs={12} sm={4}>
@@ -365,10 +364,8 @@ const MantenimientoClientes = () => {
                     error={!!errors.nombre}
                     helperText={errors.nombre}
                     variant="outlined"
-                    InputProps={{
-                      style: { padding: "3px 5px" },
-                    }}
-                    InputLabelProps={{ style: { color: "#303030" } }}
+                    InputProps={inputProps}
+                    InputLabelProps={inputLabelProps}
                   />
                 </Grid>
                 <Grid item xs={12} sm={4}>
@@ -381,10 +378,8 @@ const MantenimientoClientes = () => {
                     error={!!errors.apellidos}
                     helperText={errors.apellidos}
                     variant="outlined"
-                    InputProps={{
-                      style: { padding: "3px 5px" },
-                    }}
-                    InputLabelProps={{ style: { color: "#303030" } }}
+                    InputProps={inputProps}
+                    InputLabelProps={inputLabelProps}
                   />
                 </Grid>
                 <Grid item xs={12} sm={4}>
@@ -398,10 +393,8 @@ const MantenimientoClientes = () => {
                     error={!!errors.sexo}
                     helperText={errors.sexo}
                     variant="outlined"
-                    InputProps={{
-                      style: { padding: "3px 5px" },
-                    }}
-                    InputLabelProps={{ style: { color: "#303030" } }}
+                    InputProps={inputProps}
+                    InputLabelProps={inputLabelProps}
                   >
                     <MenuItem value="M">Masculino</MenuItem>
                     <MenuItem value="F">Femenino</MenuItem>
@@ -418,12 +411,10 @@ const MantenimientoClientes = () => {
                     error={!!errors.fNacimiento}
                     helperText={errors.fNacimiento}
                     variant="outlined"
-                    InputProps={{
-                      style: { padding: "3px 5px" },
-                    }}
+                    InputProps={inputProps}
                     InputLabelProps={{
                       shrink: true,
-                      style: { color: "#303030" },
+                      ...inputLabelProps,
                     }}
                   />
                 </Grid>
@@ -438,12 +429,10 @@ const MantenimientoClientes = () => {
                     error={!!errors.fAfiliacion}
                     helperText={errors.fAfiliacion}
                     variant="outlined"
-                    InputProps={{
-                      style: { padding: "3px 5px" },
-                    }}
+                    InputProps={inputProps}
                     InputLabelProps={{
                       shrink: true,
-                      style: { color: "#303030" },
+                      ...inputLabelProps,
                     }}
                   />
                 </Grid>
@@ -457,10 +446,8 @@ const MantenimientoClientes = () => {
                     error={!!errors.telefonoCelular}
                     helperText={errors.telefonoCelular}
                     variant="outlined"
-                    InputProps={{
-                      style: { padding: "3px 5px" },
-                    }}
-                    InputLabelProps={{ style: { color: "#303030" } }}
+                    InputProps={inputProps}
+                    InputLabelProps={inputLabelProps}
                   />
                 </Grid>
                 <Grid item xs={12} sm={4}>
@@ -473,10 +460,8 @@ const MantenimientoClientes = () => {
                     error={!!errors.otroTelefono}
                     helperText={errors.otroTelefono}
                     variant="outlined"
-                    InputProps={{
-                      style: { padding: "3px 5px" },
-                    }}
-                    InputLabelProps={{ style: { color: "#303030" } }}
+                    InputProps={inputProps}
+                    InputLabelProps={inputLabelProps}
                   />
                 </Grid>
                 <Grid item xs={12} sm={4}>
@@ -490,10 +475,8 @@ const MantenimientoClientes = () => {
                     error={!!errors.interesFK}
                     helperText={errors.interesFK}
                     variant="outlined"
-                    InputProps={{
-                      style: { padding: "3px 5px" },
-                    }}
-                    InputLabelProps={{ style: { color: "#303030" } }}
+                    InputProps={inputProps}
+                    InputLabelProps={inputLabelProps}
                   >
                     <MenuItem value="">
                       <em>Seleccione</em>
@@ -516,9 +499,10 @@ const MantenimientoClientes = () => {
                     helperText={errors.direccion}
                     variant="outlined"
                     InputProps={{
-                      style: { padding: "3px 5px", width: "100%" },
+                      ...inputProps,
+                      style: { ...inputProps.style, width: '100%' },
                     }}
-                    InputLabelProps={{ style: { color: "#303030" } }}
+                    InputLabelProps={inputLabelProps}
                   />
                 </Grid>
                 <Grid item xs={12}>
@@ -531,10 +515,12 @@ const MantenimientoClientes = () => {
                     error={!!errors.resenaPersonal}
                     helperText={errors.resenaPersonal}
                     variant="outlined"
+                    rows={3}
                     InputProps={{
-                      style: { width: "100%", padding: "3px 5px" },
+                      ...inputProps,
+                      style: { ...inputProps.style, width: '100%' },
                     }}
-                    InputLabelProps={{ style: { color: "#303030" } }}
+                    InputLabelProps={inputLabelProps}
                   />
                 </Grid>
               </Grid>

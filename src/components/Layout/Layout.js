@@ -1,17 +1,15 @@
-import React, { useState } from 'react';
-import { useHistory, useLocation } from 'react-router-dom';
+import React, { useState, useCallback, useMemo } from 'react';
+import { useHistory } from 'react-router-dom';
 import {
   AppBar,
   Toolbar,
   Drawer,
   List,
   ListItem,
-  ListItemIcon,
   ListItemText,
   Typography,
   IconButton,
   Box,
-  Avatar,
   Divider,
   useMediaQuery,
   useTheme,
@@ -21,162 +19,176 @@ import {
   ExitToApp as ExitToAppIcon,
   Home as HomeIcon,
   People as PeopleIcon,
-  AccountCircle as AccountCircleIcon,
 } from '@material-ui/icons';
 import { useAuth } from '../../context/AuthContext';
+import { ROUTES } from '../../constants/routes';
 
-const drawerWidth = 280;
+const DRAWER_WIDTH = 280;
+const APP_BAR_HEIGHT = 64;
+
+const MENU_ITEMS = [
+  { text: 'INICIO', icon: <HomeIcon />, path: ROUTES.HOME, code: 'IN' },
+  {
+    text: 'Consulta Clientes',
+    icon: <PeopleIcon />,
+    path: ROUTES.CONSULTA_CLIENTES,
+    code: 'CC',
+  },
+];
 
 const Layout = ({ children }) => {
   const history = useHistory();
-  const location = useLocation();
   const { user, logout } = useAuth();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen);
-  };
+  const handleDrawerToggle = useCallback(() => {
+    setMobileOpen((prev) => !prev);
+  }, []);
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     logout();
-    history.push('/login');
-  };
+    history.push(ROUTES.LOGIN);
+  }, [logout, history]);
 
-  const menuItems = [
-    { text: 'INICIO', icon: <HomeIcon />, path: '/home', code: 'IN' },
-    {
-      text: 'Consulta Clientes',
-      icon: <PeopleIcon />,
-      path: '/consulta-clientes',
-      code: 'CC',
+  const handleNavClick = useCallback(
+    (path) => {
+      history.push(path);
+      setMobileOpen(false);
     },
-  ];
+    [history]
+  );
 
-  const isActive = (path) => {
-    return location.pathname === path;
-  };
-
-  const drawer = (
-    <Box style={{ backgroundColor: '#f5f5f5', height: '100%' }}>
-      <Box
-        display="flex"
-        flexDirection="column"
-        alignItems="center"
-        padding={3}
-        style={{ backgroundColor: '#f5f5f5' }}
-      >
+  const drawerContent = useMemo(
+    () => (
+      <Box style={{ backgroundColor: '#f5f5f5', height: '100%' }}>
         <Box
-          style={{
-            width: 100,
-            height: 100,
-            borderRadius: '50%',
-            backgroundColor: '#000000',
-            marginBottom: 16,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            overflow: 'hidden',
-          }}
+          display="flex"
+          flexDirection="column"
+          alignItems="center"
+          padding={3}
+          style={{ backgroundColor: '#f5f5f5' }}
         >
-          <svg
-            width="80"
-            height="80"
-            viewBox="0 0 24 24"
-            fill="none"
-            style={{ width: '80%', height: '80%' }}
+          <Box
+            style={{
+              width: 100,
+              height: 100,
+              borderRadius: '50%',
+              backgroundColor: '#000000',
+              marginBottom: 16,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              overflow: 'hidden',
+            }}
           >
-            <circle cx="12" cy="7" r="4" fill="#ffffff" />
-            <ellipse cx="12" cy="17.5" rx="8" ry="4" fill="#ffffff" />
-          </svg>
-        </Box>
-        <Typography
-          variant="body1"
-          style={{
-            fontWeight: 'bold',
-            color: '#000000',
-            fontSize: '16px',
-          }}
-        >
-          {user?.username || 'Nombre de Usuario'}
-        </Typography>
-      </Box>
-      <Divider />
-      <List style={{ backgroundColor: '#f5f5f5' }}>
-        <ListItem style={{ paddingTop: 8, paddingBottom: 8 }}>
+            <svg
+              width="80"
+              height="80"
+              viewBox="0 0 24 24"
+              fill="none"
+              style={{ width: '80%', height: '80%' }}
+            >
+              <circle cx="12" cy="7" r="4" fill="#ffffff" />
+              <ellipse cx="12" cy="17.5" rx="8" ry="4" fill="#ffffff" />
+            </svg>
+          </Box>
           <Typography
-            variant="h6"
-            style={{
-              fontWeight: 'bold',
-              textTransform: 'uppercase',
-              color: '#000000',
-              fontSize: '28px',
-              width: '100%',
-              textAlign: 'center',
-            }}
+            variant="body1"
+            style={{ fontWeight: 'bold', color: '#000000', fontSize: '16px' }}
           >
-            MENÚ
+            {user?.username || 'Nombre de Usuario'}
           </Typography>
-        </ListItem>
-        <Divider style={ { marginBottom : 10}}/>
-        {menuItems.map((item) => (
-          <ListItem
-            button
-            key={item.path}
-            onClick={() => {
-              history.push(item.path);
-              setMobileOpen(false);
-            }}
-            style={{
-              backgroundColor: 'transparent',
-              paddingLeft: 30,
-              paddingRight: 16,
-            }}
-          >
-            <ListItemText
-              primary={
-                <Typography
-                  style={{
-                    color: '#000000',
-                    fontWeight: 400,
-                    fontSize: '16px',
-                    fontFamily: 'Roboto, Arial, sans-serif',
-                  }}
-                >
-                  <span
+        </Box>
+        <Divider />
+        <List style={{ backgroundColor: '#f5f5f5' }}>
+          <ListItem style={{ paddingTop: 8, paddingBottom: 8 }}>
+            <Typography
+              variant="h6"
+              style={{
+                fontWeight: 'bold',
+                textTransform: 'uppercase',
+                color: '#000000',
+                fontSize: '28px',
+                width: '100%',
+                textAlign: 'center',
+              }}
+            >
+              MENÚ
+            </Typography>
+          </ListItem>
+          <Divider style={{ marginBottom: 10 }} />
+          {MENU_ITEMS.map((item) => (
+            <ListItem
+              button
+              key={item.path}
+              onClick={() => handleNavClick(item.path)}
+              style={{
+                backgroundColor: 'transparent',
+                paddingLeft: 30,
+                paddingRight: 16,
+              }}
+            >
+              <ListItemText
+                primary={
+                  <Typography
                     style={{
-                      color: '#64b5f6',
-                      marginRight: 8,
-                      fontWeight: 600,
+                      color: '#000000',
+                      fontWeight: 400,
+                      fontSize: '16px',
+                      fontFamily: 'Roboto, Arial, sans-serif',
                     }}
                   >
-                    {item.code}
-                  </span>
-                  {item.text}
-                </Typography>
-              }
-            />
-          </ListItem>
-        ))}
-      </List>
-    </Box>
+                    <span
+                      style={{
+                        color: '#64b5f6',
+                        marginRight: 8,
+                        fontWeight: 600,
+                      }}
+                    >
+                      {item.code}
+                    </span>
+                    {item.text}
+                  </Typography>
+                }
+              />
+            </ListItem>
+          ))}
+        </List>
+      </Box>
+    ),
+    [user?.username, handleNavClick]
+  );
+
+  const appBarStyle = useMemo(
+    () => ({
+      zIndex: 1300,
+      backgroundColor: '#00152A',
+      boxShadow: 'none',
+      height: APP_BAR_HEIGHT,
+    }),
+    []
+  );
+
+  const mainStyle = useMemo(
+    () => ({
+      flexGrow: 1,
+      padding: 0,
+      marginTop: APP_BAR_HEIGHT,
+      width: isMobile ? '100%' : `calc(100% - ${DRAWER_WIDTH}px)`,
+      backgroundColor: '#ffffff',
+      minHeight: `calc(100vh - ${APP_BAR_HEIGHT}px)`,
+    }),
+    [isMobile]
   );
 
   return (
     <Box display="flex">
-      <AppBar
-        position="fixed"
-        style={{
-          zIndex: 1300,
-          backgroundColor: '#00152A',
-          boxShadow: 'none',
-          height: 64,
-        }}
-      >
+      <AppBar position="fixed" style={appBarStyle}>
         <Toolbar
           style={{
-            minHeight: 64,
+            minHeight: APP_BAR_HEIGHT,
             paddingLeft: 16,
             paddingRight: 16,
           }}
@@ -185,10 +197,8 @@ const Layout = ({ children }) => {
             color="inherit"
             edge="start"
             onClick={handleDrawerToggle}
-            style={{
-              marginRight: 16,
-              padding: 8,
-            }}
+            style={{ marginRight: 16, padding: 8 }}
+            aria-label="Abrir menú"
           >
             <MenuIcon style={{ fontSize: 24 }} />
           </IconButton>
@@ -227,6 +237,7 @@ const Layout = ({ children }) => {
               width: 40,
               height: 40,
             }}
+            aria-label="Cerrar sesión"
           >
             <ExitToAppIcon style={{ fontSize: 20 }} />
           </IconButton>
@@ -234,60 +245,45 @@ const Layout = ({ children }) => {
       </AppBar>
       <Box
         component="nav"
-        style={{
-          width: isMobile ? 0 : drawerWidth,
-          flexShrink: 0,
-        }}
+        style={{ width: isMobile ? 0 : DRAWER_WIDTH, flexShrink: 0 }}
       >
         {isMobile ? (
           <Drawer
             variant="temporary"
             open={mobileOpen}
             onClose={handleDrawerToggle}
-            ModalProps={{
-              keepMounted: true,
-            }}
+            ModalProps={{ keepMounted: true }}
             PaperProps={{
               style: {
-                width: drawerWidth,
+                width: DRAWER_WIDTH,
                 backgroundColor: '#f5f5f5',
-                marginTop: 64,
+                marginTop: APP_BAR_HEIGHT,
               },
             }}
           >
-            {drawer}
+            {drawerContent}
           </Drawer>
         ) : (
           <Drawer
             variant="permanent"
             PaperProps={{
               style: {
-                width: drawerWidth,
+                width: DRAWER_WIDTH,
                 backgroundColor: '#f5f5f5',
                 borderRight: 'none',
                 position: 'fixed',
-                top: 64,
-                height: 'calc(100vh - 64px)',
+                top: APP_BAR_HEIGHT,
+                height: `calc(100vh - ${APP_BAR_HEIGHT}px)`,
                 zIndex: 1200,
               },
             }}
             open
           >
-            {drawer}
+            {drawerContent}
           </Drawer>
         )}
       </Box>
-      <Box
-        component="main"
-        style={{
-          flexGrow: 1,
-          padding: 0,
-          marginTop: 64,
-          width: isMobile ? '100%' : `calc(100% - ${drawerWidth}px)`,
-          backgroundColor: '#ffffff',
-          minHeight: 'calc(100vh - 64px)',
-        }}
-      >
+      <Box component="main" style={mainStyle}>
         {children}
       </Box>
     </Box>
@@ -295,4 +291,3 @@ const Layout = ({ children }) => {
 };
 
 export default Layout;
-

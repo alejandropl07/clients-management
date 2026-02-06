@@ -1,6 +1,5 @@
 import axios from 'axios';
-
-const API_BASE_URL = 'https://pruebareactjs.test-class.com/Api';
+import { API_BASE_URL } from '../constants/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -17,18 +16,16 @@ api.interceptors.request.use(
     }
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('userid');
-      localStorage.removeItem('username');
+      ['token', 'userid', 'username'].forEach((key) =>
+        localStorage.removeItem(key)
+      );
       window.location.href = '/login';
     }
     return Promise.reject(error);
@@ -37,56 +34,54 @@ api.interceptors.response.use(
 
 export const authService = {
   login: async (username, password) => {
-    const response = await api.post('/api/Authenticate/login', {
+    const { data } = await api.post('/api/Authenticate/login', {
       username,
       password,
     });
-    return response.data;
+    return data;
   },
   register: async (username, email, password) => {
-    const response = await api.post('/api/Authenticate/register', {
+    const { data } = await api.post('/api/Authenticate/register', {
       username,
       email,
       password,
     });
-    return response.data;
+    return data;
   },
 };
 
 export const clienteService = {
   listado: async (identificacion, nombre, usuarioId) => {
-    const response = await api.post('/api/Cliente/Listado', {
+    const { data } = await api.post('/api/Cliente/Listado', {
       identificacion: identificacion || '',
       nombre: nombre || '',
       usuarioId,
     });
-    return response.data;
+    return data;
   },
   obtener: async (idCliente) => {
-    const response = await api.get(`/api/Cliente/Obtener/${idCliente}`);
-    return response.data;
+    const { data } = await api.get(`/api/Cliente/Obtener/${idCliente}`);
+    return data;
   },
   crear: async (clienteData) => {
-    const response = await api.post('/api/Cliente/Crear', clienteData);
-    return response.data;
+    const { data } = await api.post('/api/Cliente/Crear', clienteData);
+    return data;
   },
   actualizar: async (clienteData) => {
-    const response = await api.post('/api/Cliente/Actualizar', clienteData);
-    return response.data;
+    const { data } = await api.post('/api/Cliente/Actualizar', clienteData);
+    return data;
   },
-  // ESTE ENDPOINT ESTA DANDO ERROR 405, METODO NO PERMITIDO
   eliminar: async (idCliente) => {
-    const response = await api.delete(`/api/Cliente/Eliminar/${idCliente}`);
-    return response.data;
+    const { data } = await api.delete(`/api/Cliente/Eliminar/${idCliente}`);
+    return data;
   },
 };
 
 export const interesesService = {
   listado: async () => {
-    const response = await api.get('/api/Intereses/Listado');
-    return response.data;
+    const { data } = await api.get('/api/Intereses/Listado');
+    return data;
   },
 };
 
 export default api;
-

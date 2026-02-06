@@ -1,4 +1,11 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useMemo, useCallback } from 'react';
+
+const STORAGE_KEYS = {
+  TOKEN: 'token',
+  USER_ID: 'userid',
+  USERNAME: 'username',
+  REMEMBER_USERNAME: 'rememberUsername',
+};
 
 const AuthContext = createContext();
 
@@ -10,47 +17,46 @@ export const useAuth = () => {
   return context;
 };
 
+const getStoredUser = () => {
+  const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+  const userid = localStorage.getItem(STORAGE_KEYS.USER_ID);
+  const username = localStorage.getItem(STORAGE_KEYS.USERNAME);
+  if (token && userid && username) {
+    return { token, userid, username };
+  }
+  return null;
+};
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const userid = localStorage.getItem('userid');
-    const username = localStorage.getItem('username');
-
-    if (token && userid && username) {
-      setUser({
-        token,
-        userid,
-        username,
-      });
-    }
+    setUser(getStoredUser());
     setLoading(false);
   }, []);
 
-  const login = (token, userid, username) => {
-    localStorage.setItem('token', token);
-    localStorage.setItem('userid', userid);
-    localStorage.setItem('username', username);
+  const login = useCallback((token, userid, username) => {
+    localStorage.setItem(STORAGE_KEYS.TOKEN, token);
+    localStorage.setItem(STORAGE_KEYS.USER_ID, userid);
+    localStorage.setItem(STORAGE_KEYS.USERNAME, username);
     setUser({ token, userid, username });
-  };
+  }, []);
 
-  const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userid');
-    localStorage.removeItem('username');
-    localStorage.removeItem('rememberUsername');
+  const logout = useCallback(() => {
+    Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
     setUser(null);
-  };
+  }, []);
 
-  const value = {
-    user,
-    login,
-    logout,
-    loading,
-  };
+  const value = useMemo(
+    () => ({
+      user,
+      login,
+      logout,
+      loading,
+    }),
+    [user, login, logout, loading]
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
-
