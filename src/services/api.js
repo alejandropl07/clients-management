@@ -74,6 +74,7 @@ export const clienteService = {
     const response = await api.post('/api/Cliente/Actualizar', clienteData);
     return response.data;
   },
+  // ESTE ENDPOINT ESTA DANDO ERROR 405, METODO NO PERMITIDO
   eliminar: async (idCliente) => {
     const response = await api.delete(`/api/Cliente/Eliminar/${idCliente}`);
     return response.data;

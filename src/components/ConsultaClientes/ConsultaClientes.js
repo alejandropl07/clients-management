@@ -72,21 +72,33 @@ const ConsultaClientes = () => {
   };
 
   const handleEliminar = (cliente) => {
+    const clienteId = cliente.id || cliente.Id;
     setDeleteDialog({
       open: true,
-      clienteId: cliente.id,
-      clienteNombre: `${cliente.nombre} ${cliente.apellidos}`,
+      clienteId,
+      clienteNombre: `${cliente.nombre || ''} ${cliente.apellidos || ''}`.trim(),
     });
   };
 
   const confirmarEliminar = async () => {
+    if (!deleteDialog.clienteId) {
+      enqueueSnackbar('ID de cliente no válido', { variant: 'error' });
+      return;
+    }
     try {
       await clienteService.eliminar(deleteDialog.clienteId);
       enqueueSnackbar('Cliente eliminado correctamente', { variant: 'success' });
       setDeleteDialog({ open: false, clienteId: null, clienteNombre: '' });
       buscarClientes();
     } catch (error) {
-      enqueueSnackbar('Error al eliminar cliente', { variant: 'error' });
+      const errorMessage =
+        error.response?.data?.title ||
+        error.response?.data?.message ||
+        (error.response?.data?.errors && typeof error.response.data.errors === 'object'
+          ? Object.values(error.response.data.errors).flat().join(', ')
+          : null) ||
+        'Error al eliminar cliente';
+      enqueueSnackbar(errorMessage, { variant: 'error' });
     }
   };
 
