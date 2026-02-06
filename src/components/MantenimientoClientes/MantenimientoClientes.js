@@ -11,6 +11,8 @@ import {
   Avatar,
   IconButton,
   Divider,
+  useTheme,
+  useMediaQuery,
 } from '@material-ui/core';
 import {
   Save as SaveIcon,
@@ -130,8 +132,12 @@ const buildClientePayload = (formData, userid, id = null) => {
   };
 };
 
+const inputLabelProps = { style: { color: '#303030' } };
+
 const MantenimientoClientes = () => {
   const history = useHistory();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { id } = useParams();
   const { user } = useAuth();
   const { showError, showSuccess } = useApiError();
@@ -233,16 +239,21 @@ const MantenimientoClientes = () => {
     [formData, user?.userid, id, validateForm, history, showError, showSuccess]
   );
 
-  const inputProps = { style: { padding: '3px 5px' } };
-  const inputLabelProps = { style: { color: '#303030' } };
+  const headerPadding = isMobile ? '12px 16px' : '16px 30px';
+  const formPadding = isMobile ? 16 : 30;
+  const gridSpacing = 3;
+  const inputProps = isMobile
+    ? { style: { padding: '8px 12px' } }
+    : { style: { padding: '3px 5px' } };
 
   return (
     <Layout>
       <Box
         style={{
           backgroundColor: '#f8f9fa',
-          minHeight: 'calc(100vh - 64px)',
-          padding: 24,
+          minHeight: isMobile ? 'calc(100vh - 56px)' : 'calc(100vh - 64px)',
+          overflowX: 'hidden',
+          padding: isMobile ? 16 : 24,
         }}
       >
         <Box
@@ -253,17 +264,23 @@ const MantenimientoClientes = () => {
               '0 2px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06)',
           }}
         >
+          {/* Header: stacked on mobile */}
           <Box
             display="flex"
+            flexDirection={isMobile ? 'column' : 'row'}
             justifyContent="space-between"
-            alignItems="center"
+            alignItems={isMobile ? 'stretch' : 'center'}
             style={{
               backgroundColor: '#ffffff',
-              padding: '16px 30px',
+              padding: headerPadding,
               borderRadius: 0,
             }}
           >
-            <Box display="flex" alignItems="center" style={{ marginRight: 16 }}>
+            <Box
+              display="flex"
+              alignItems="center"
+              style={{ marginBottom: isMobile ? 12 : 0 }}
+            >
               <input
                 accept="image/*"
                 style={{ display: 'none' }}
@@ -272,7 +289,10 @@ const MantenimientoClientes = () => {
                 onChange={handleImageChange}
               />
               <label htmlFor="image-upload">
-                <IconButton component="span" style={{ padding: 0, marginRight: 12 }}>
+                <IconButton
+                  component="span"
+                  style={{ padding: 0, marginRight: 12 }}
+                >
                   {imagenPreview ? (
                     <Avatar
                       src={imagenPreview}
@@ -290,19 +310,24 @@ const MantenimientoClientes = () => {
                 style={{
                   fontWeight: 'bold',
                   color: '#303030',
-                  fontSize: '24px',
+                  fontSize: isMobile ? 18 : 24,
                 }}
               >
                 Mantenimiento de clientes
               </Typography>
             </Box>
-            <Box>
+            <Box
+              display="flex"
+              flexDirection={isMobile ? 'column' : 'row'}
+              style={{ gap: isMobile ? 8 : 0 }}
+            >
               <Button
                 variant="contained"
+                fullWidth={isMobile}
                 startIcon={<SaveIcon style={{ color: '#303030' }} />}
                 onClick={handleSubmit}
                 style={{
-                  marginRight: 10,
+                  marginRight: isMobile ? 0 : 10,
                   backgroundColor: '#F0F0F0',
                   color: '#303030',
                   textTransform: 'none',
@@ -314,6 +339,7 @@ const MantenimientoClientes = () => {
               </Button>
               <Button
                 variant="contained"
+                fullWidth={isMobile}
                 startIcon={<ArrowBackIcon style={{ color: '#303030' }} />}
                 onClick={() => history.push(ROUTES.CONSULTA_CLIENTES)}
                 style={{
@@ -333,13 +359,13 @@ const MantenimientoClientes = () => {
           <Paper
             elevation={0}
             style={{
-              padding: 30,
+              padding: formPadding,
               backgroundColor: '#ffffff',
               borderRadius: 0,
             }}
           >
             <form onSubmit={handleSubmit}>
-              <Grid container spacing={3}>
+              <Grid container spacing={gridSpacing}>
                 <Grid item xs={12} sm={4}>
                   <TextField
                     fullWidth
@@ -350,6 +376,7 @@ const MantenimientoClientes = () => {
                     error={!!errors.identificacion}
                     helperText={errors.identificacion}
                     variant="outlined"
+                    size={isMobile ? 'medium' : 'small'}
                     InputProps={inputProps}
                     InputLabelProps={inputLabelProps}
                   />
@@ -364,6 +391,7 @@ const MantenimientoClientes = () => {
                     error={!!errors.nombre}
                     helperText={errors.nombre}
                     variant="outlined"
+                    size={isMobile ? 'medium' : 'small'}
                     InputProps={inputProps}
                     InputLabelProps={inputLabelProps}
                   />
@@ -378,6 +406,7 @@ const MantenimientoClientes = () => {
                     error={!!errors.apellidos}
                     helperText={errors.apellidos}
                     variant="outlined"
+                    size={isMobile ? 'medium' : 'small'}
                     InputProps={inputProps}
                     InputLabelProps={inputLabelProps}
                   />
@@ -393,6 +422,7 @@ const MantenimientoClientes = () => {
                     error={!!errors.sexo}
                     helperText={errors.sexo}
                     variant="outlined"
+                    size={isMobile ? 'medium' : 'small'}
                     InputProps={inputProps}
                     InputLabelProps={inputLabelProps}
                   >
@@ -411,6 +441,7 @@ const MantenimientoClientes = () => {
                     error={!!errors.fNacimiento}
                     helperText={errors.fNacimiento}
                     variant="outlined"
+                    size={isMobile ? 'medium' : 'small'}
                     InputProps={inputProps}
                     InputLabelProps={{
                       shrink: true,
@@ -429,6 +460,7 @@ const MantenimientoClientes = () => {
                     error={!!errors.fAfiliacion}
                     helperText={errors.fAfiliacion}
                     variant="outlined"
+                    size={isMobile ? 'medium' : 'small'}
                     InputProps={inputProps}
                     InputLabelProps={{
                       shrink: true,
@@ -446,6 +478,7 @@ const MantenimientoClientes = () => {
                     error={!!errors.telefonoCelular}
                     helperText={errors.telefonoCelular}
                     variant="outlined"
+                    size={isMobile ? 'medium' : 'small'}
                     InputProps={inputProps}
                     InputLabelProps={inputLabelProps}
                   />
@@ -460,6 +493,7 @@ const MantenimientoClientes = () => {
                     error={!!errors.otroTelefono}
                     helperText={errors.otroTelefono}
                     variant="outlined"
+                    size={isMobile ? 'medium' : 'small'}
                     InputProps={inputProps}
                     InputLabelProps={inputLabelProps}
                   />
@@ -475,6 +509,7 @@ const MantenimientoClientes = () => {
                     error={!!errors.interesFK}
                     helperText={errors.interesFK}
                     variant="outlined"
+                    size={isMobile ? 'medium' : 'small'}
                     InputProps={inputProps}
                     InputLabelProps={inputLabelProps}
                   >
@@ -498,6 +533,7 @@ const MantenimientoClientes = () => {
                     error={!!errors.direccion}
                     helperText={errors.direccion}
                     variant="outlined"
+                    size={isMobile ? 'medium' : 'small'}
                     InputProps={{
                       ...inputProps,
                       style: { ...inputProps.style, width: '100%' },
@@ -516,6 +552,7 @@ const MantenimientoClientes = () => {
                     helperText={errors.resenaPersonal}
                     variant="outlined"
                     rows={3}
+                    size={isMobile ? 'medium' : 'small'}
                     InputProps={{
                       ...inputProps,
                       style: { ...inputProps.style, width: '100%' },

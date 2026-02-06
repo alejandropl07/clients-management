@@ -23,6 +23,25 @@ const theme = createMuiTheme({
       main: '#dc004e',
     },
   },
+  typography: {
+    htmlFontSize: 16,
+  },
+  overrides: {
+    MuiButton: {
+      root: {
+        '@media (max-width: 599px)': {
+          minHeight: 44,
+        },
+      },
+    },
+    MuiIconButton: {
+      root: {
+        '@media (max-width: 599px)': {
+          padding: 12,
+        },
+      },
+    },
+  },
 });
 
 const ROUTE_CONFIG = [

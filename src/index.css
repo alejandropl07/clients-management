@@ -18,3 +18,5 @@ code {
     monospace;
 }
 
+/* Import responsive styles */
+@import './styles/responsive.css';

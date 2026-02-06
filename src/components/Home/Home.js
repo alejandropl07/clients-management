@@ -1,32 +1,38 @@
 import React from 'react';
-import { Typography, Box } from '@material-ui/core';
+import { Typography, Box, useTheme, useMediaQuery } from '@material-ui/core';
 import Layout from '../Layout/Layout';
 
-const Home = () => (
-  <Layout>
-    <Box
-      display="flex"
-      justifyContent="center"
-      alignItems="center"
-      style={{
-        minHeight: 'calc(100vh - 64px)',
-        backgroundColor: '#ffffff',
-        width: '100%',
-      }}
-    >
-      <Typography
+const Home = () => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+  return (
+    <Layout>
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
         style={{
-          fontSize: '72px',
-          fontWeight: 'bold',
-          color: '#000000',
-          fontFamily: 'Roboto, Arial, sans-serif',
-          letterSpacing: '0px',
+          minHeight: isMobile ? 'calc(100vh - 56px)' : 'calc(100vh - 64px)',
+          backgroundColor: '#ffffff',
+          width: '100%',
         }}
       >
-        Bienvenido
-      </Typography>
-    </Box>
-  </Layout>
-);
+        <Typography
+          style={{
+            fontSize: isMobile ? 32 : 72,
+            fontWeight: 'bold',
+            color: '#000000',
+            fontFamily: 'Roboto, Arial, sans-serif',
+            letterSpacing: '0px',
+            textAlign: 'center',
+          }}
+        >
+          Bienvenido
+        </Typography>
+      </Box>
+    </Layout>
+  );
+};
 
 export default Home;

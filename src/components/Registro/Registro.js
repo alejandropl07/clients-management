@@ -7,6 +7,8 @@ import {
   Button,
   Typography,
   Box,
+  useTheme,
+  useMediaQuery,
 } from '@material-ui/core';
 import { authService } from '../../services/api';
 import { useSnackbar } from 'notistack';
@@ -37,6 +39,8 @@ const validateRegistro = (values) => {
 
 const Registro = () => {
   const history = useHistory();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { enqueueSnackbar } = useSnackbar();
   const { formData, errors, handleChange, validateForm } = useForm(
     INITIAL_VALUES,
@@ -63,6 +67,11 @@ const Registro = () => {
     }
   };
 
+  const paperPadding = isMobile ? 24 : 40;
+  const titleMarginBottom = isMobile ? 24 : 30;
+  const buttonMarginTop = isMobile ? 24 : 30;
+  const buttonPadding = isMobile ? 14 : 12;
+
   return (
     <Box
       style={{
@@ -71,13 +80,27 @@ const Registro = () => {
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: '#f5f5f5',
+        padding: isMobile ? 16 : 0,
+        boxSizing: 'border-box',
       }}
     >
-      <Container maxWidth="sm">
-        <Paper elevation={3} style={{ padding: 40, backgroundColor: '#fafafa' }}>
+      <Container maxWidth="sm" disableGutters={isMobile} style={isMobile ? { width: '100%' } : undefined}>
+        <Paper
+          elevation={3}
+          style={{
+            padding: paperPadding,
+            backgroundColor: '#fafafa',
+            ...(isMobile && { width: '100%', maxWidth: '100%' }),
+          }}
+        >
           <Typography
             variant="h5"
-            style={{ marginBottom: 30, color: '#424242', textAlign: 'center' }}
+            style={{
+              marginBottom: titleMarginBottom,
+              color: '#424242',
+              textAlign: 'center',
+              fontSize: isMobile ? 20 : 24,
+            }}
           >
             Registro
           </Typography>
@@ -92,6 +115,7 @@ const Registro = () => {
               helperText={errors.username}
               margin="normal"
               variant="outlined"
+              size={isMobile ? 'medium' : undefined}
             />
             <TextField
               fullWidth
@@ -104,6 +128,7 @@ const Registro = () => {
               helperText={errors.email}
               margin="normal"
               variant="outlined"
+              size={isMobile ? 'medium' : undefined}
             />
             <TextField
               fullWidth
@@ -116,6 +141,7 @@ const Registro = () => {
               helperText={errors.password}
               margin="normal"
               variant="outlined"
+              size={isMobile ? 'medium' : undefined}
             />
             <Button
               type="submit"
@@ -123,8 +149,9 @@ const Registro = () => {
               variant="contained"
               color="primary"
               style={{
-                marginTop: 30,
-                padding: 12,
+                marginTop: buttonMarginTop,
+                padding: buttonPadding,
+                background: isMobile ? undefined : 'linear-gradient(45deg, #42a5f5 30%, #1976d2 90%)',
                 textTransform: 'uppercase',
                 fontWeight: 'bold',
               }}

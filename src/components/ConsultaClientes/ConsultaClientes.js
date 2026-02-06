@@ -18,6 +18,8 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
+  useTheme,
+  useMediaQuery,
 } from '@material-ui/core';
 import {
   Search as SearchIcon,
@@ -39,8 +41,22 @@ const getClienteId = (cliente) => cliente.id ?? cliente.Id;
 const getClienteNombreCompleto = (cliente) =>
   `${cliente.nombre || ''} ${cliente.apellidos || ''}`.trim();
 
+const cellHeaderStyle = {
+  color: '#FFFFFF',
+  fontWeight: 'bold',
+  fontSize: 14,
+  borderRight: '1px solid rgba(255,255,255,0.3)',
+};
+const cellDataStyle = {
+  color: '#7A8FA6',
+  borderBottom: '1px solid #e0e0e0',
+  borderRight: '1px solid #e0e0e0',
+};
+
 const ConsultaClientes = () => {
   const history = useHistory();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { user } = useAuth();
   const { showError, showSuccess } = useApiError();
   const [clientes, setClientes] = useState([]);
@@ -111,8 +127,9 @@ const ConsultaClientes = () => {
       <Box
         style={{
           backgroundColor: '#f8f9fa',
-          minHeight: 'calc(100vh - 64px)',
-          padding: 24,
+          minHeight: isMobile ? 'calc(100vh - 56px)' : 'calc(100vh - 64px)',
+          overflowX: 'hidden',
+          padding: isMobile ? 16 : 24,
         }}
       >
         <Box
@@ -124,10 +141,12 @@ const ConsultaClientes = () => {
               '0 2px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06)',
           }}
         >
+          {/* Header: stacked on mobile, row on desktop */}
           <Box
             display="flex"
+            flexDirection={isMobile ? 'column' : 'row'}
             justifyContent="space-between"
-            alignItems="center"
+            alignItems={isMobile ? 'stretch' : 'center'}
             marginBottom={3}
           >
             <Typography
@@ -135,18 +154,23 @@ const ConsultaClientes = () => {
               style={{
                 fontWeight: 'bold',
                 color: '#303030',
-                fontSize: '24px',
+                fontSize: isMobile ? 18 : 24,
               }}
             >
               Consulta de clientes
             </Typography>
-            <Box>
+            <Box
+              display="flex"
+              flexDirection={isMobile ? 'column' : 'row'}
+              style={{ minWidth: isMobile ? '100%' : 'auto', gap: isMobile ? 8 : 0 }}
+            >
               <Button
                 variant="contained"
+                fullWidth={isMobile}
                 startIcon={<AddIcon style={{ color: '#303030' }} />}
                 onClick={() => history.push(ROUTES.MANTENIMIENTO_CLIENTES)}
                 style={{
-                  marginRight: 10,
+                  marginRight: isMobile ? 0 : 10,
                   backgroundColor: '#F0F0F0',
                   color: '#303030',
                   textTransform: 'none',
@@ -158,6 +182,7 @@ const ConsultaClientes = () => {
               </Button>
               <Button
                 variant="contained"
+                fullWidth={isMobile}
                 startIcon={<ArrowBackIcon style={{ color: '#303030' }} />}
                 onClick={() => history.push(ROUTES.HOME)}
                 style={{
@@ -173,16 +198,21 @@ const ConsultaClientes = () => {
             </Box>
           </Box>
 
+          {/* Filtros */}
           <Paper
             elevation={0}
             style={{
-              padding: 20,
-              marginBottom: 20,
+              padding: isMobile ? 12 : 20,
+              marginBottom: isMobile ? 16 : 20,
               backgroundColor: '#ffffff',
               border: '1px solid #e0e0e0',
             }}
           >
-            <Box display="flex" alignItems="center">
+            <Box
+              display="flex"
+              flexDirection={isMobile ? 'column' : 'row'}
+              alignItems={isMobile ? 'stretch' : 'center'}
+            >
               <TextField
                 label="Nombre"
                 name="nombre"
@@ -190,10 +220,11 @@ const ConsultaClientes = () => {
                 onChange={handleFiltroChange}
                 variant="outlined"
                 size="small"
+                fullWidth={isMobile}
                 style={{
-                  flex: 1,
-                  marginRight: 16,
                   backgroundColor: '#ffffff',
+                  flex: isMobile ? 'none' : 1,
+                  marginRight: isMobile ? 0 : 16,
                 }}
                 InputProps={{ style: { backgroundColor: '#ffffff', color: '#303030' } }}
                 InputLabelProps={{ style: { color: '#303030' } }}
@@ -205,10 +236,11 @@ const ConsultaClientes = () => {
                 onChange={handleFiltroChange}
                 variant="outlined"
                 size="small"
+                fullWidth={isMobile}
                 style={{
-                  flex: 1,
-                  marginRight: 16,
                   backgroundColor: '#ffffff',
+                  flex: isMobile ? 'none' : 1,
+                  marginRight: isMobile ? 0 : 16,
                 }}
                 InputProps={{ style: { backgroundColor: '#ffffff', color: '#303030' } }}
                 InputLabelProps={{ style: { color: '#303030' } }}
@@ -221,6 +253,7 @@ const ConsultaClientes = () => {
                   border: '1px solid #e0e0e0',
                   width: 44,
                   height: 44,
+                  alignSelf: isMobile ? 'flex-end' : 'center',
                 }}
                 aria-label="Buscar"
               >
@@ -229,42 +262,112 @@ const ConsultaClientes = () => {
             </Box>
           </Paper>
 
+          {/* Card view - Mobile */}
+          <Box className="clientes-card-view" style={{ marginBottom: 16 }}>
+            {clientes.length === 0 ? (
+              <Box
+                padding={4}
+                textAlign="center"
+                style={{ color: '#7A8FA6', backgroundColor: '#fafafa', borderRadius: 8 }}
+              >
+                No hay clientes registrados
+              </Box>
+            ) : (
+              <Box className="clientes-card-list">
+                {clientes.map((cliente, index) => (
+                  <Box
+                    key={getClienteId(cliente)}
+                    className="cliente-card"
+                    style={{
+                      backgroundColor: index % 2 === 0 ? '#ffffff' : '#f5f5f5',
+                    }}
+                  >
+                    <Box className="cliente-card-header">
+                      <Box className="cliente-card-info">
+                        <Typography
+                          variant="body2"
+                          style={{ color: '#7A8FA6', fontSize: 12 }}
+                        >
+                          Identificación
+                        </Typography>
+                        <Typography
+                          variant="body1"
+                          style={{
+                            fontWeight: 500,
+                            color: '#303030',
+                            fontSize: 14,
+                          }}
+                        >
+                          {cliente.identificacion}
+                        </Typography>
+                        <Typography
+                          variant="body2"
+                          style={{ color: '#7A8FA6', fontSize: 12, marginTop: 4 }}
+                        >
+                          Nombre completo
+                        </Typography>
+                        <Typography
+                          variant="body1"
+                          style={{
+                            fontWeight: 500,
+                            color: '#303030',
+                            fontSize: 14,
+                          }}
+                        >
+                          {getClienteNombreCompleto(cliente)}
+                        </Typography>
+                      </Box>
+                      <Box className="cliente-card-actions">
+                        <IconButton
+                          size="medium"
+                          onClick={() => handleEditar(getClienteId(cliente))}
+                          style={{
+                            color: '#7A8FA6',
+                            backgroundColor: '#f0f0f0',
+                          }}
+                          aria-label="Editar cliente"
+                        >
+                          <EditIcon fontSize="small" />
+                        </IconButton>
+                        <IconButton
+                          size="medium"
+                          onClick={() => handleEliminar(cliente)}
+                          style={{
+                            color: '#7A8FA6',
+                            backgroundColor: '#f0f0f0',
+                          }}
+                          aria-label="Eliminar cliente"
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+                      </Box>
+                    </Box>
+                  </Box>
+                ))}
+              </Box>
+            )}
+          </Box>
+
+          {/* Table view - Desktop */}
           <TableContainer
             component={Paper}
             elevation={0}
+            className="clientes-table-view"
             style={{
               border: '1px solid #e0e0e0',
               borderRadius: 4,
+              overflowX: 'auto',
             }}
           >
-            <Table>
+            <Table size="medium">
               <TableHead>
                 <TableRow style={{ backgroundColor: '#2196F3' }}>
+                  <TableCell style={cellHeaderStyle}>Identificación</TableCell>
+                  <TableCell style={cellHeaderStyle}>Nombre completo</TableCell>
                   <TableCell
                     style={{
-                      color: '#FFFFFF',
-                      fontWeight: 'bold',
-                      fontSize: '14px',
-                      borderRight: '1px solid rgba(255,255,255,0.3)',
-                    }}
-                  >
-                    Identificación
-                  </TableCell>
-                  <TableCell
-                    style={{
-                      color: '#FFFFFF',
-                      fontWeight: 'bold',
-                      fontSize: '14px',
-                      borderRight: '1px solid rgba(255,255,255,0.3)',
-                    }}
-                  >
-                    Nombre completo
-                  </TableCell>
-                  <TableCell
-                    style={{
-                      color: '#FFFFFF',
-                      fontWeight: 'bold',
-                      fontSize: '14px',
+                      ...cellHeaderStyle,
+                      borderRight: 'none',
                     }}
                   >
                     Acciones
@@ -290,27 +393,16 @@ const ConsultaClientes = () => {
                         backgroundColor: index % 2 === 0 ? '#ffffff' : '#f5f5f5',
                       }}
                     >
-                      <TableCell
-                        style={{
-                          color: '#7A8FA6',
-                          borderBottom: '1px solid #e0e0e0',
-                          borderRight: '1px solid #e0e0e0',
-                        }}
-                      >
+                      <TableCell style={cellDataStyle}>
                         {cliente.identificacion}
                       </TableCell>
-                      <TableCell
-                        style={{
-                          color: '#7A8FA6',
-                          borderBottom: '1px solid #e0e0e0',
-                          borderRight: '1px solid #e0e0e0',
-                        }}
-                      >
+                      <TableCell style={cellDataStyle}>
                         {getClienteNombreCompleto(cliente)}
                       </TableCell>
                       <TableCell
                         style={{
-                          borderBottom: '1px solid #e0e0e0',
+                          ...cellDataStyle,
+                          borderRight: 'none',
                         }}
                       >
                         <IconButton
@@ -339,7 +431,7 @@ const ConsultaClientes = () => {
         </Box>
       </Box>
 
-      <Dialog open={deleteDialog.open} onClose={closeDeleteDialog}>
+      <Dialog open={deleteDialog.open} onClose={closeDeleteDialog} fullScreen={isMobile}>
         <DialogTitle>Confirmar eliminación</DialogTitle>
         <DialogContent>
           <DialogContentText>
@@ -347,11 +439,16 @@ const ConsultaClientes = () => {
             <strong>{deleteDialog.clienteNombre}</strong>?
           </DialogContentText>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={closeDeleteDialog} color="primary">
+        <DialogActions style={{ padding: 16 }}>
+          <Button onClick={closeDeleteDialog} color="primary" fullWidth={isMobile}>
             Cancelar
           </Button>
-          <Button onClick={confirmarEliminar} color="secondary" autoFocus>
+          <Button
+            onClick={confirmarEliminar}
+            color="secondary"
+            autoFocus
+            fullWidth={isMobile}
+          >
             Eliminar
           </Button>
         </DialogActions>

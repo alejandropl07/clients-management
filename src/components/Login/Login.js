@@ -11,6 +11,8 @@ import {
   Box,
   InputAdornment,
   IconButton,
+  useTheme,
+  useMediaQuery,
 } from '@material-ui/core';
 import { Visibility, VisibilityOff } from '@material-ui/icons';
 import { useAuth } from '../../context/AuthContext';
@@ -30,6 +32,8 @@ const validateLogin = (values) => {
 
 const Login = () => {
   const history = useHistory();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { login, user } = useAuth();
   const { enqueueSnackbar } = useSnackbar();
   const [showPassword, setShowPassword] = useState(false);
@@ -81,6 +85,10 @@ const Login = () => {
     }
   };
 
+  const paperPadding = isMobile ? 24 : 40;
+  const titleMarginBottom = isMobile ? 24 : 30;
+  const buttonPadding = isMobile ? 14 : 12;
+
   return (
     <Box
       style={{
@@ -89,13 +97,27 @@ const Login = () => {
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: '#f5f5f5',
+        padding: isMobile ? 16 : 0,
+        boxSizing: 'border-box',
       }}
     >
-      <Container maxWidth="sm">
-        <Paper elevation={3} style={{ padding: 40, backgroundColor: '#fafafa' }}>
+      <Container maxWidth="sm" disableGutters={isMobile} style={isMobile ? { width: '100%' } : undefined}>
+        <Paper
+          elevation={3}
+          style={{
+            padding: paperPadding,
+            backgroundColor: '#fafafa',
+            ...(isMobile && { width: '100%', maxWidth: '100%' }),
+          }}
+        >
           <Typography
             variant="h5"
-            style={{ marginBottom: 30, color: '#424242', textAlign: 'center' }}
+            style={{
+              marginBottom: titleMarginBottom,
+              color: '#424242',
+              textAlign: 'center',
+              fontSize: isMobile ? 20 : 24,
+            }}
           >
             Iniciar Sesión
           </Typography>
@@ -110,6 +132,7 @@ const Login = () => {
               helperText={errors.username}
               margin="normal"
               variant="outlined"
+              size={isMobile ? 'medium' : undefined}
             />
             <TextField
               fullWidth
@@ -122,13 +145,16 @@ const Login = () => {
               helperText={errors.password}
               margin="normal"
               variant="outlined"
+              size={isMobile ? 'medium' : undefined}
               InputProps={{
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
                       onClick={() => setShowPassword((prev) => !prev)}
                       edge="end"
-                      aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      aria-label={
+                        showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
+                      }
                     >
                       {showPassword ? <VisibilityOff /> : <Visibility />}
                     </IconButton>
@@ -155,7 +181,8 @@ const Login = () => {
               style={{
                 marginTop: 20,
                 marginBottom: 20,
-                padding: 12,
+                padding: buttonPadding,
+                backgroundColor: isMobile ? undefined : '#1976d2',
                 textTransform: 'uppercase',
                 fontWeight: 'bold',
               }}
@@ -163,11 +190,11 @@ const Login = () => {
               INICIAR SESIÓN
             </Button>
             <Box textAlign="left">
-              <Typography variant="body2" color="primary">
+              <Typography variant="body2" style={{ color: '#1976d2' }}>
                 ¿No tiene una cuenta?{' '}
                 <Link
                   to={ROUTES.REGISTRO}
-                  style={{ textDecoration: 'none', fontWeight: 500 }}
+                  style={{ textDecoration: 'none', color: '#1976d2', fontWeight: 500 }}
                 >
                   Regístrese
                 </Link>
