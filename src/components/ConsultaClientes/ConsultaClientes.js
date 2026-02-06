@@ -96,38 +96,80 @@ const ConsultaClientes = () => {
 
   return (
     <Layout>
-      <Box>
+      <Box
+        style={{
+          backgroundColor: '#f8f9fa',
+          minHeight: 'calc(100vh - 64px)',
+          padding: 24,
+        }}
+      >
+        <Box
+          style={{
+            backgroundColor: '#ffffff',
+            borderRadius: 8,
+            padding: 24,
+            boxShadow: '0 2px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06)',
+          }}
+        >
         <Box
           display="flex"
           justifyContent="space-between"
           alignItems="center"
           marginBottom={3}
         >
-          <Typography variant="h5" style={{ fontWeight: 'bold' }}>
+          <Typography
+            variant="h5"
+            style={{
+              fontWeight: 'bold',
+              color: '#303030',
+              fontSize: '24px',
+            }}
+          >
             Consulta de clientes
           </Typography>
           <Box>
             <Button
               variant="contained"
-              color="primary"
-              startIcon={<AddIcon />}
+              startIcon={<AddIcon style={{ color: '#303030' }} />}
               onClick={() => history.push('/mantenimiento-clientes')}
-              style={{ marginRight: 10 }}
+              style={{
+                marginRight: 10,
+                backgroundColor: '#F0F0F0',
+                color: '#303030',
+                textTransform: 'none',
+                border: '1px solid #e0e0e0',
+                fontWeight:'600'
+              }}
             >
-              + Agregar
+              Agregar
             </Button>
             <Button
-              variant="outlined"
-              startIcon={<ArrowBackIcon />}
+              variant="contained"
+              startIcon={<ArrowBackIcon style={{ color: '#303030' }} />}
               onClick={() => history.push('/home')}
+              style={{
+                backgroundColor: '#F0F0F0',
+                color: '#303030',
+                textTransform: 'none',
+                border: '1px solid #e0e0e0',
+                fontWeight:'600'
+              }}
             >
-              ← Regresar
+              Regresar
             </Button>
           </Box>
         </Box>
 
-        <Paper elevation={2} style={{ padding: 20, marginBottom: 20 }}>
-          <Box display="flex" gap={2} alignItems="center">
+        <Paper
+          elevation={0}
+          style={{
+            padding: 20,
+            marginBottom: 20,
+            backgroundColor: '#ffffff',
+            border: '1px solid #e0e0e0',
+          }}
+        >
+          <Box display="flex" alignItems="center">
             <TextField
               label="Nombre"
               name="nombre"
@@ -135,7 +177,17 @@ const ConsultaClientes = () => {
               onChange={handleFiltroChange}
               variant="outlined"
               size="small"
-              style={{ flex: 1 }}
+              style={{
+                flex: 1,
+                marginRight: 16,
+                backgroundColor: '#ffffff',
+              }}
+              InputProps={{
+                style: { backgroundColor: '#ffffff', color: '#303030' },
+              }}
+              InputLabelProps={{
+                style: { color: '#303030' },
+              }}
             />
             <TextField
               label="Identificación"
@@ -144,29 +196,69 @@ const ConsultaClientes = () => {
               onChange={handleFiltroChange}
               variant="outlined"
               size="small"
-              style={{ flex: 1 }}
+              style={{
+                flex: 1,
+                marginRight: 16,
+                backgroundColor: '#ffffff',
+              }}
+              InputProps={{
+                style: { backgroundColor: '#ffffff', color: '#303030' },
+              }}
+              InputLabelProps={{
+                style: { color: '#303030' },
+              }}
             />
             <IconButton
-              color="primary"
               onClick={buscarClientes}
-              style={{ backgroundColor: '#e3f2fd' }}
+              style={{
+                backgroundColor: '#F0F0F0',
+                color: '#7A8FA6',
+                border: '1px solid #e0e0e0',
+                width: 44,
+                height: 44,
+              }}
             >
               <SearchIcon />
             </IconButton>
           </Box>
         </Paper>
 
-        <TableContainer component={Paper} elevation={2}>
+        <TableContainer
+          component={Paper}
+          elevation={0}
+          style={{
+            border: '1px solid #e0e0e0',
+            borderRadius: 4,
+          }}
+        >
           <Table>
             <TableHead>
-              <TableRow style={{ backgroundColor: '#1976d2' }}>
-                <TableCell style={{ color: 'white', fontWeight: 'bold' }}>
+              <TableRow style={{ backgroundColor: '#2196F3' }}>
+                <TableCell
+                  style={{
+                    color: '#FFFFFF',
+                    fontWeight: 'bold',
+                    fontSize: '14px',
+                  }}
+                >
                   Identificación
                 </TableCell>
-                <TableCell style={{ color: 'white', fontWeight: 'bold' }}>
+                <TableCell
+                  style={{
+                    color: '#FFFFFF',
+                    fontWeight: 'bold',
+                    fontSize: '14px',
+                  }}
+                >
                   Nombre completo
                 </TableCell>
-                <TableCell style={{ color: 'white', fontWeight: 'bold' }}>
+                <TableCell
+                  style={{
+                    color: '#FFFFFF',
+                    fontWeight: 'bold',
+                    fontSize: '14px',
+                  }}
+                >
                   Acciones
                 </TableCell>
               </TableRow>
@@ -174,31 +266,54 @@ const ConsultaClientes = () => {
             <TableBody>
               {clientes.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={3} align="center">
+                  <TableCell
+                    colSpan={3}
+                    align="center"
+                    style={{ padding: 40, color: '#7A8FA6' }}
+                  >
                     No hay clientes registrados
                   </TableCell>
                 </TableRow>
               ) : (
                 clientes.map((cliente) => (
-                  <TableRow key={cliente.id} hover>
-                    <TableCell>{cliente.identificacion}</TableCell>
-                    <TableCell>
+                  <TableRow
+                    key={cliente.id}
+                    style={{ backgroundColor: '#ffffff' }}
+                  >
+                    <TableCell
+                      style={{
+                        color: '#7A8FA6',
+                        borderBottom: '1px solid #e0e0e0',
+                      }}
+                    >
+                      {cliente.identificacion}
+                    </TableCell>
+                    <TableCell
+                      style={{
+                        color: '#7A8FA6',
+                        borderBottom: '1px solid #e0e0e0',
+                      }}
+                    >
                       {cliente.nombre} {cliente.apellidos}
                     </TableCell>
-                    <TableCell>
+                    <TableCell
+                      style={{
+                        borderBottom: '1px solid #e0e0e0',
+                      }}
+                    >
                       <IconButton
-                        color="primary"
                         size="small"
                         onClick={() => handleEditar(cliente.id)}
+                        style={{ color: '#7A8FA6', marginRight: 4 }}
                       >
-                        <EditIcon />
+                        <EditIcon fontSize="small" />
                       </IconButton>
                       <IconButton
-                        color="secondary"
                         size="small"
                         onClick={() => handleEliminar(cliente)}
+                        style={{ color: '#7A8FA6' }}
                       >
-                        <DeleteIcon />
+                        <DeleteIcon fontSize="small" />
                       </IconButton>
                     </TableCell>
                   </TableRow>
@@ -207,6 +322,7 @@ const ConsultaClientes = () => {
             </TableBody>
           </Table>
         </TableContainer>
+        </Box>
       </Box>
 
       <Dialog

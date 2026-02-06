@@ -104,21 +104,22 @@ const Layout = ({ children }) => {
       </Box>
       <Divider />
       <List style={{ backgroundColor: '#f5f5f5' }}>
-        <ListItem style={{ paddingTop: 16, paddingBottom: 8 }}>
+        <ListItem style={{ paddingTop: 8, paddingBottom: 8 }}>
           <Typography
             variant="h6"
             style={{
               fontWeight: 'bold',
               textTransform: 'uppercase',
               color: '#000000',
-              fontSize: '16px',
+              fontSize: '28px',
               width: '100%',
-              textAlign: 'left',
+              textAlign: 'center',
             }}
           >
             MENÚ
           </Typography>
         </ListItem>
+        <Divider style={ { marginBottom : 10}}/>
         {menuItems.map((item) => (
           <ListItem
             button
@@ -129,7 +130,7 @@ const Layout = ({ children }) => {
             }}
             style={{
               backgroundColor: 'transparent',
-              paddingLeft: 16,
+              paddingLeft: 30,
               paddingRight: 16,
             }}
           >
@@ -147,7 +148,7 @@ const Layout = ({ children }) => {
                     style={{
                       color: '#64b5f6',
                       marginRight: 8,
-                      fontWeight: 400,
+                      fontWeight: 600,
                     }}
                   >
                     {item.code}
@@ -168,7 +169,7 @@ const Layout = ({ children }) => {
         position="fixed"
         style={{
           zIndex: 1300,
-          backgroundColor: '#1565c0',
+          backgroundColor: '#00152A',
           boxShadow: 'none',
           height: 64,
         }}
